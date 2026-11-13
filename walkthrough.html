@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>PR workflow walkthroughs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+      color: #302e29;
+      background: #f7f4eb;
+      --line: #d8d2c4;
+      --accent: #3c6660;
+    }
+    * {
+      box-sizing: border-box;
+      scrollbar-color: #898276 #f7f4eb;
+    }
+    body {
+      margin: 0;
+    }
+    header,
+    main {
+      max-width: 1240px;
+      margin: auto;
+      padding: 28px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.3;
+      margin: 0 0 16px;
+    }
+    h3 {
+      font-size: 17px;
+      margin: 24px 0 8px;
+    }
+    p {
+      max-width: 70ch;
+      margin: 8px 0 16px;
+    }
+    small,
+    .muted {
+      color: #6b665c;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #fffdf7;
+      border: 1px solid #898276;
+      border-radius: 5px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #eee9dd;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    button[aria-pressed="true"] {
+      background: #e3ece4;
+      border-color: var(--accent);
+      color: #274c46;
+    }
+    ::selection {
+      background: #d7e5dc;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 20px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 36px;
+    }
+    nav button {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin-bottom: 8px;
+      background: transparent;
+    }
+    nav p {
+      font-size: 14px;
+    }
+    article {
+      min-width: 0;
+    }
+    ol {
+      padding: 0;
+      list-style: none;
+      margin: 24px 0;
+    }
+    li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 14px;
+      color: #6b665c;
+    }
+    li[aria-current="step"] {
+      color: #302e29;
+      font-weight: 600;
+    }
+    li span {
+      font-variant-numeric: tabular-nums;
+    }
+    .stage {
+      background: #fffdf7;
+      border: 1px solid var(--line);
+      padding: 24px;
+      min-height: 205px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border: 1px solid;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .bad {
+      background: #f7e6e0;
+      color: #943f3a;
+    }
+    .good {
+      background: #e6efdf;
+      color: #356345;
+    }
+    .warn {
+      background: #f5ead3;
+      color: #80591d;
+    }
+    .neutral {
+      background: #e7eee6;
+      color: #3c6660;
+    }
+    .sources {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    pre {
+      background: #f1eee4;
+      padding: 16px;
+      overflow: auto;
+      font:
+        13px/1.7 ui-monospace,
+        monospace;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    dt {
+      color: #6b665c;
+    }
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    details {
+      margin: 24px 0;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--accent);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      margin-top: 28px;
+      padding-top: 18px;
+      font-size: 14px;
+    }
+    .mode-note {
+      min-height: 26px;
+    }
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+    @media (max-width: 760px) {
+      header,
+      main {
+        padding: 20px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        gap: 8px;
+      }
+      nav button {
+        width: auto;
+        flex: 0 0 190px;
+      }
+      nav p {
+        display: none;
+      }
+      .sources {
+        grid-template-columns: 1fr;
+      }
+      dl {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+      dd {
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      .stage {
+        padding: 18px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Understand a PR review, step by step.</h1>
+    <p>
+      Follow a code change from submission to evidence to the reviewer’s next
+      decision.
+    </p>
+    <small
+      >Interactive design demo · Illustrative scenarios, not live review
+      results.</small
+    >
+    <div class="controls" aria-label="Audience">
+      <button id="guided" aria-pressed="true">Guided walkthrough</button
+      ><button id="engineer" aria-pressed="false">Engineer detail</button>
+    </div>
+    <p class="mode-note muted" id="modeNote">
+      One decision at a time. Use Next step to reveal the story.
+    </p>
+  </header>
+  <main class="layout">
+    <nav aria-label="Choose a workflow" id="scenarios"></nav>
+    <article>
+      <h2 id="question"></h2>
+      <p id="change"></p>
+      <ol id="steps" aria-label="Workflow stages"></ol>
+      <section class="stage" aria-live="polite" aria-atomic="true">
+        <span id="status" class="badge neutral"></span>
+        <h3 id="stageTitle"></h3>
+        <p id="description"></p>
+      </section>
+      <div class="controls">
+        <button id="back">Previous step</button
+        ><button id="next">Next step</button
+        ><button id="restart">Restart workflow</button
+        ><span id="progress" class="muted"></span>
+      </div>
+      <section id="technical" hidden>
+        <h3>Revision and contract context</h3>
+        <p id="revision"></p>
+        <p>
+          Approved property: <code>result = balance - amount</code
+          ><br />Assumptions: <code>0 ≤ amount ≤ balance ≤ 1,000,000</code>.
+          Bigint inputs and result; only <code>remaining</code> is checked.
+        </p>
+        <div class="sources">
+          <section>
+            <h3 id="beforeLabel">Merge-base source</h3>
+            <pre id="before"></pre>
+          </section>
+          <section>
+            <h3>Reviewed source</h3>
+            <pre id="after"></pre>
+          </section>
+        </div>
+        <dl id="facts"></dl>
+      </section>
+      <details>
+        <summary>Presenter notes and key takeaway</summary>
+        <p id="lesson"></p>
+        <p>
+          Ask the audience: What was checked? What did we learn? What should the
+          reviewer do next?
+        </p>
+        <p>
+          Step changes illustrate the explanation sequence, not measured engine
+          progress. These controls do not run verification, retry jobs, or write
+          to GitHub.
+        </p>
+      </details>
+      <footer>
+        Same rule. Exact revision. Evidence before action.<br />For actual local
+        solver evidence, run <code>npm run demo</code> and
+        <code>npm run dashboard:fixtures</code>.
+      </footer>
+    </article>
+  </main>
+  <script>
+    const workflows = [
+      {
+        id: "regression",
+        title: "Catch a new bug",
+        question: "Did this PR break the rule?",
+        change: "A change subtracts one extra unit from the remaining balance.",
+        before: "return balance - amount;",
+        after: "return balance - amount - 1n;",
+        result: "Violation confirmed",
+        tone: "bad",
+        evidence:
+          "For balance 10n and amount 3n, the property requires 7n. The changed function returns 6n.",
+        baseline: "Verified within scope",
+        replay: "Confirmed in this illustrative scenario",
+        attribution: "Regression supported",
+        action:
+          "Request a correction in GitHub, with the failing input attached.",
+        lesson:
+          "The baseline holds and the changed revision fails under the same contract.",
+        steps: [
+          "An author changes the calculation.",
+          "The solver finds an input that breaks the approved rule.",
+          "Source replay confirms the failure; the baseline holds.",
+          "The reviewer requests a fix with concrete evidence.",
+        ],
+      },
+      {
+        id: "fix",
+        title: "Verify the fix",
+        question: "Does the new revision resolve the failure?",
+        change:
+          "The author removes the extra subtraction and pushes a new revision.",
+        before: "return balance - amount - 1n;",
+        after: "return balance - amount;",
+        result: "Verified within scope",
+        tone: "good",
+        evidence:
+          "The new revision satisfies result = balance - amount for all inputs allowed by the recorded assumptions.",
+        baseline: "Recorded merge base: verified within scope",
+        replay: "No counterexample to replay",
+        attribution: "Holds within scope",
+        action:
+          "Continue the human PR review using the new revision\u2019s evidence.",
+        lesson:
+          "Old failure evidence stays historical. A pass belongs to the new revision and the same scoped rule.",
+        steps: [
+          "The author pushes the correction.",
+          "A separate review is created for the new revision.",
+          "The reviewer deliberately opens the latest evidence.",
+          "The property now holds; the earlier failure remains inspectable.",
+        ],
+      },
+      {
+        id: "existing",
+        title: "Recognize an existing bug",
+        question: "Was the failure already present?",
+        change:
+          "A PR changes formatting around a calculation that already subtracts one extra unit.",
+        before: "return balance - amount - 1n;",
+        after: "return (balance - amount) - 1n;",
+        result: "Violation confirmed",
+        tone: "bad",
+        evidence:
+          "The changed function returns 6n for 10n and 3n. The recorded merge-base verification also reports a confirmed violation.",
+        baseline: "Violation confirmed",
+        replay: "Confirmed in this illustrative scenario",
+        attribution: "Pre-existing violation",
+        action:
+          "Flag the existing defect without attributing its introduction to this PR.",
+        lesson:
+          "Finding a bug and establishing that a PR introduced it are different conclusions.",
+        steps: [
+          "An author edits a function with an existing defect.",
+          "The changed revision violates the approved rule.",
+          "The merge-base evidence also establishes a violation.",
+          "The reviewer separates the defect from responsibility for introducing it.",
+        ],
+      },
+      {
+        id: "unsupported",
+        title: "Handle unsupported code",
+        question: "What happens when the checker cannot read the change?",
+        change:
+          "The author replaces arithmetic with a helper call, outside the supported expression subset.",
+        before: "return balance - amount;",
+        after: "return subtract(balance, amount);",
+        result: "Outside supported scope",
+        tone: "warn",
+        evidence:
+          "Function calls are unsupported. The checker cannot translate this function, so there is no solver pass or confirmed counterexample.",
+        baseline: "Verified within scope",
+        replay: "Not run",
+        attribution: "Attribution undetermined",
+        action:
+          "Review the helper and its behavior manually. Operator-led scope expansion is separate work.",
+        lesson:
+          "A familiar-looking refactor can fall outside the checker\u2019s capabilities.",
+        steps: [
+          "The author introduces a helper call.",
+          "Source validation detects an unsupported construct.",
+          "Verification stops without claiming success or failure of the property.",
+          "The reviewer uses manual review and tests for this change.",
+        ],
+      },
+      {
+        id: "timeout",
+        title: "Explain an inconclusive check",
+        question: "What does an unfinished proof mean?",
+        change:
+          "A supported calculation is submitted, but the solver reaches its configured time limit.",
+        before: "return balance - amount;",
+        after: "return balance - amount;",
+        result: "Could not determine",
+        tone: "warn",
+        evidence:
+          "The solver timed out. It established neither that the property holds nor that a counterexample exists.",
+        baseline: "Verified within scope",
+        replay: "No counterexample available",
+        attribution: "Attribution undetermined",
+        action:
+          "Review manually; ask an operator to investigate the timeout and arrange a retry if appropriate.",
+        lesson:
+          "A completed review job can still contain an inconclusive verification result.",
+        steps: [
+          "A supported revision enters verification.",
+          "The solver reaches its time limit.",
+          "The review preserves the reason and revision identity.",
+          "The reviewer treats the result as unknown and chooses the next action.",
+        ],
+      },
+      {
+        id: "ai",
+        title: "Keep AI and proof separate",
+        question: "Can verification succeed when AI review fails?",
+        change:
+          "The arithmetic remains correct, but the configured AI provider fails during review.",
+        before: "return balance - amount;",
+        after: "return balance - amount;",
+        result: "Verified within scope",
+        tone: "good",
+        evidence:
+          "The solver establishes the scoped property. AI review failed, so no complete AI review is available.",
+        baseline: "Verified within scope",
+        replay: "No counterexample to replay",
+        attribution: "Holds within scope",
+        action:
+          "Use the solver evidence for the approved rule and complete the broader review manually.",
+        lesson:
+          "AI availability does not change a solver conclusion or expand what it proves.",
+        steps: [
+          "The revision enters the review pipeline.",
+          "The solver verifies the approved property.",
+          "The AI stage fails independently.",
+          "The reviewer sees a scoped pass and the separate missing AI review.",
+        ],
+      },
+    ];
+    let selected = 0,
+      step = 0,
+      engineer = false;
+    const $ = (id) => document.getElementById(id);
+    workflows.forEach((w, i) => {
+      const b = document.createElement("button");
+      b.textContent = w.title;
+      b.onclick = () => {
+        selected = i;
+        step = 0;
+        render();
+      };
+      $("scenarios").append(b);
+    });
+    function render() {
+      const w = workflows[selected];
+      Array.from($("scenarios").children).forEach((b, i) =>
+        b.setAttribute("aria-pressed", String(i === selected)),
+      );
+      $("question").textContent = w.question;
+      $("change").textContent = w.change;
+      $("steps").replaceChildren();
+      w.steps.forEach((s, i) => {
+        const li = document.createElement("li");
+        if (i === step) li.setAttribute("aria-current", "step");
+        const n = document.createElement("span");
+        n.textContent = String(i + 1) + ".";
+        li.append(n, document.createTextNode(s));
+        $("steps").append(li);
+      });
+      $("status").textContent =
+        step < 2
+          ? ["Change submitted", "Inspecting the check"][step]
+          : w.result;
+      $("status").className = "badge " + (step < 2 ? "neutral" : w.tone);
+      $("stageTitle").textContent = [
+        "What changed",
+        "What the checker asks",
+        "What the evidence establishes",
+        "What the reviewer does",
+      ][step];
+      $("description").textContent = [
+        w.change,
+        "Does remaining return balance minus amount for every input allowed by the approved assumptions?",
+        w.evidence,
+        w.action,
+      ][step];
+      $("back").disabled = step === 0;
+      $("next").disabled = step === 3;
+      $("progress").textContent = `Step ${step + 1} of 4`;
+      $("technical").hidden = !engineer;
+      $("guided").setAttribute("aria-pressed", String(!engineer));
+      $("engineer").setAttribute("aria-pressed", String(engineer));
+      $("modeNote").textContent = engineer
+        ? "Inspect the source, approved rule, and independent result dimensions."
+        : "One decision at a time. Use Next step to reveal the story.";
+      $("before").textContent = w.before;
+      $("after").textContent = w.after;
+      $("beforeLabel").textContent =
+        w.id === "fix"
+          ? "Previous reviewed revision (historical)"
+          : "Merge-base source";
+      $("revision").textContent =
+        w.id === "fix"
+          ? "Synthetic revisions: demo-a (previous failure) → demo-b (fixed head). The recorded merge base remains demo-base, whose subtraction verifies."
+          : "Synthetic revisions: demo-base (merge base) → demo-a (reviewed head). Same approved contract and verification configuration.";
+      $("facts").replaceChildren();
+      Object.entries({
+        "Solver outcome": w.result,
+        "Source replay": w.replay,
+        "Baseline result": w.baseline,
+        "Recorded attribution": w.attribution,
+        "AI review":
+          w.id === "ai"
+            ? "Failed · broader review incomplete"
+            : "Not run in this scenario",
+        "GitHub summary": "Not published · standalone design demo",
+      }).forEach(([k, v]) => {
+        const dt = document.createElement("dt"),
+          dd = document.createElement("dd");
+        dt.textContent = k;
+        dd.textContent = v;
+        $("facts").append(dt, dd);
+      });
+      $("lesson").textContent = w.lesson;
+    }
+    $("back").onclick = () => {
+      step = Math.max(0, step - 1);
+      render();
+    };
+    $("next").onclick = () => {
+      step = Math.min(3, step + 1);
+      render();
+    };
+    $("restart").onclick = () => {
+      step = 0;
+      render();
+    };
+    $("guided").onclick = () => {
+      engineer = false;
+      render();
+    };
+    $("engineer").onclick = () => {
+      engineer = true;
+      render();
+    };
+    render();
+  </script>
+</html>
