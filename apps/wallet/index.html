@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pocket · Review a wallet change</title>
+    <style>
+      :root {
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+        color: #302e29;
+        background: #f7f4eb;
+        --line: #d8d2c4;
+        --accent: #3c6660;
+      }
+      * {
+        box-sizing: border-box;
+        scrollbar-color: #898276 #f7f4eb;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 1px solid #898276;
+        background: #fffdf7;
+        border-radius: 5px;
+        padding: 9px 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eee9dd;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button[aria-pressed="true"],
+      .primary {
+        background: #3c6660;
+        color: white;
+        border-color: #3c6660;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      input {
+        width: 100%;
+        border: 1px solid #898276;
+        background: #fffdf7;
+        border-radius: 5px;
+        padding: 10px;
+        caret-color: var(--accent);
+      }
+      ::selection {
+        background: #d7e5dc;
+      }
+      a,
+      summary {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 16px 28px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        font-weight: 700;
+      }
+      main {
+        max-width: 1320px;
+        padding: 28px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+        margin: 0 0 10px;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.35;
+        margin: 0 0 12px;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 20px 0 8px;
+      }
+      p {
+        max-width: 70ch;
+        margin: 8px 0 16px;
+      }
+      .muted,
+      small {
+        color: #6b665c;
+      }
+      .meta,
+      .actions,
+      .tabs {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .meta {
+        font-size: 13px;
+        margin: 16px 0;
+      }
+      .tabs {
+        border-block: 1px solid var(--line);
+        padding: 14px 0;
+        margin: 24px 0;
+      }
+      .tabs button {
+        background: transparent;
+        border-color: transparent;
+        color: #6b665c;
+      }
+      .tabs button[aria-pressed="true"] {
+        border-color: var(--accent);
+        color: #274c46;
+        background: #e3ece4;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+        gap: 32px;
+      }
+      .wallet {
+        border: 1px solid var(--line);
+        background: #fffdf7;
+        padding: 24px;
+        border-radius: 6px;
+      }
+      .wallet-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .balance {
+        font-size: 40px;
+        line-height: 1.3;
+        margin: 10px 0 24px;
+        font-variant-numeric: tabular-nums;
+      }
+      .field {
+        display: block;
+        margin: 14px 0;
+      }
+      .field span {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .receipt {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 14px 0;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      dt {
+        color: #6b665c;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 13px;
+        padding: 4px 8px;
+        border-radius: 5px;
+        border: 1px solid;
+      }
+      .bad {
+        color: #943f3a;
+        background: #f7e6e0;
+      }
+      .good {
+        color: #356345;
+        background: #e6efdf;
+      }
+      .neutral {
+        color: #3c6660;
+        background: #e7eee6;
+      }
+      .explanation {
+        border-top: 1px solid var(--line);
+        padding-top: 22px;
+        margin-top: 22px;
+      }
+      .code {
+        background: #f1eee4;
+        border: 1px solid var(--line);
+        padding: 16px;
+        overflow: auto;
+        font:
+          13px/1.8 ui-monospace,
+          monospace;
+        white-space: pre;
+      }
+      .removed {
+        display: block;
+        background: #f3e3de;
+      }
+      .added {
+        display: block;
+        background: #e4efdf;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 18px 0;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        background: #f1eee4;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      .callout {
+        background: #fffdf7;
+        border: 1px solid var(--line);
+        padding: 20px;
+        margin: 18px 0;
+      }
+      ol {
+        padding-left: 22px;
+      }
+      li {
+        margin-bottom: 12px;
+      }
+      details {
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+        margin-top: 20px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      footer {
+        font-size: 13px;
+        color: #6b665c;
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+        margin-top: 30px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 800px) {
+        header,
+        main {
+          padding: 18px;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        .wallet {
+          padding: 20px;
+        }
+        .tabs {
+          gap: 4px;
+        }
+        .tabs button {
+          padding: 9px;
+        }
+        .balance {
+          font-size: 34px;
+        }
+        th,
+        td {
+          padding: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand">Pocket / Pull requests</span
+      ><span class="muted">Live wallet calculation · Saved PR evidence</span>
+    </header>
+    <main>
+      <h1>Deduct purchases from the wallet balance</h1>
+      <p>
+        Let customers spend their available balance and immediately see how much
+        remains.
+      </p>
+      <div class="meta">
+        <span id="reviewStatus" class="badge bad">Loading evidence…</span
+        ><span>demo/remaining.ts</span
+        ><span id="revision">Loading reviewed revisions…</span
+        ><span>1 function checked</span>
+      </div>
+      <p id="loadError" role="alert" hidden></p>
+      <div class="actions" aria-label="Reviewed revision">
+        <button id="original" aria-pressed="true" disabled>
+          Original change</button
+        ><button id="fixed" aria-pressed="false" disabled>
+          Fixed revision
+        </button>
+      </div>
+      <nav class="tabs" aria-label="PR workflow">
+        <button data-tab="application" aria-pressed="true">
+          1. Try the application</button
+        ><button data-tab="review" aria-pressed="false">
+          2. Review the finding</button
+        ><button data-tab="decision" aria-pressed="false">
+          3. Decide what happens next
+        </button>
+      </nav>
+      <section id="application" class="workspace">
+        <section>
+          <div class="wallet">
+            <div class="wallet-title">
+              <strong>Pocket wallet</strong><small>Local preview</small>
+            </div>
+            <p class="muted">Available balance</p>
+            <div class="balance" id="balance">$10.00</div>
+            <form id="purchase">
+              <label class="field"
+                ><span>Starting balance ($)</span
+                ><input
+                  id="starting"
+                  value="10.00"
+                  inputmode="decimal"
+                  required
+                  aria-describedby="moneyHelp" /></label
+              ><label class="field"
+                ><span>Purchase amount ($)</span
+                ><input
+                  id="amount"
+                  value="3.00"
+                  inputmode="decimal"
+                  required
+                  aria-describedby="moneyHelp" /></label
+              ><small id="moneyHelp"
+                >Up to $10,000.00; at most two decimal places. Purchase must fit
+                the balance.</small
+              >
+              <div class="actions" style="margin-top: 18px">
+                <button class="primary" type="submit">Preview purchase</button>
+              </div>
+            </form>
+            <p id="inputError" role="alert" class="bad" hidden></p>
+            <div id="receipt" class="receipt" hidden aria-live="polite">
+              <strong>Purchase preview</strong>
+              <dl>
+                <dt>Starting balance</dt>
+                <dd id="receiptStart"></dd>
+                <dt>Purchase</dt>
+                <dd id="receiptAmount"></dd>
+                <dt>Balance displayed by app</dt>
+                <dd id="receiptActual"></dd>
+                <dt>Balance required by rule</dt>
+                <dd id="receiptExpected"></dd>
+              </dl>
+              <span id="receiptStatus" class="badge"></span>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2 id="appHeading">A small code change. A visible money error.</h2>
+          <p id="appCopy">
+            Try a $3.00 purchase from a $10.00 wallet. This revision shows $6.99
+            remaining instead of $7.00: the customer loses an extra cent.
+          </p>
+          <h3>The product rule</h3>
+          <p>
+            A purchase reduces the balance by exactly the purchase amount. Money
+            is stored as whole cents so the rule uses exact integer arithmetic.
+          </p>
+          <div class="code">remaining = balance − amount</div>
+          <div class="explanation">
+            <h3>How this becomes a PR review</h3>
+            <ol>
+              <li>The author changes the wallet calculation.</li>
+              <li>
+                The verifier checks the approved balance rule against that exact
+                revision.
+              </li>
+              <li>
+                The reviewer connects the failing input to what the customer
+                would see.
+              </li>
+            </ol>
+            <button id="showFinding">Review the finding</button>
+          </div>
+        </section>
+      </section>
+      <section id="review" hidden>
+        <div class="workspace">
+          <section>
+            <h2>What changed in the calculation?</h2>
+            <p id="codeContext">Loading source comparison…</p>
+            <div class="code" aria-label="Source diff">
+              <span id="removed" class="removed"></span
+              ><span id="added" class="added"></span>
+            </div>
+            <details>
+              <summary>Approved contract and scope</summary>
+              <p><code>result === balance - amount</code></p>
+              <p>
+                <code>0 ≤ amount ≤ balance ≤ 1,000,000</code> cents. Checks
+                apply to the bigint return expression in <code>remaining</code>.
+              </p>
+              <p>
+                The checkout interface, input parsing, storage, and other
+                application behavior are outside this contract. The application
+                preview demonstrates the calculation; a preview alone is not
+                solver evidence.
+              </p>
+            </details>
+          </section>
+          <section>
+            <span id="findingStatus" class="badge bad"
+              >Loading verification…</span
+            >
+            <h2 id="findingHeading" style="margin-top: 16px">
+              The customer loses one extra cent.
+            </h2>
+            <p id="findingCopy">
+              The changed expression subtracts the purchase amount, then
+              subtracts one more cent. The approved property forbids that extra
+              deduction.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Evidence</th>
+                    <th id="evidenceColumn">Reviewed revision</th>
+                  </tr>
+                </thead>
+                <tbody id="evidence"></tbody>
+              </table>
+            </div>
+            <p id="attribution"></p>
+            <button id="showDecision">See reviewer action</button>
+          </section>
+        </div>
+      </section>
+      <section id="decision" hidden>
+        <div class="workspace">
+          <section>
+            <h2 id="decisionHeading"></h2>
+            <p id="decisionCopy"></p>
+            <div class="callout">
+              <h3>Suggested review note</h3>
+              <p id="reviewNote"></p>
+              <button id="copyNote">Copy review note</button
+              ><span id="copyStatus" role="status"></span>
+            </div>
+            <button id="nextRevision" class="primary">
+              Inspect the fixed revision
+            </button>
+          </section>
+          <section>
+            <h2>Keep the review history clear</h2>
+            <ol id="history"></ol>
+            <p>
+              Switch revisions deliberately. The old finding stays attached to
+              its reviewed commit; it does not become a pass when the fix
+              arrives.
+            </p>
+          </section>
+        </div>
+      </section>
+      <footer>
+        The wallet executes the exact reviewed function from Git. Evidence is
+        captured from the live engine, with recorded timestamps and revisions;
+        it is not a live status feed. Local previews do not move money.
+        <a id="rawLink" href="/api/revisions" target="_blank" rel="noreferrer"
+          >Inspect saved evidence</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="/client.mjs"></script>
+  </body>
+</html>
