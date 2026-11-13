@@ -256,3 +256,28 @@ test("switching revisions clears old finding context and refreshes the selected 
   assert.equal(read("state.file"), "");
   assert.equal(read("state.tab"), "Findings");
 });
+
+test("comparison distinguishes new, updated, unchanged and absent findings", () => {
+  const { read } = runtime();
+  read(
+    `globalThis.f={path:'wallet.ts',category:'bug',trigger:'negative input',line:4,severity:'high'};globalThis.delta=findingChanges({findings:[f,{...f,trigger:'old'},{...f,trigger:'stable'}]},{findings:[{...f,line:5},{...f,trigger:'new'},{...f,trigger:'stable'}]});`,
+  );
+  assert.equal(
+    read("delta.map(d=>d.status).join(',')"),
+    "Updated,New,Unchanged,No longer reported",
+  );
+});
+
+test("comparison refresh reloads both saved results when the target finishes", async () => {
+  const { read } = runtime();
+  read(`state.initialized=true;state.selected='wallet';state.compare='latest';state.tab='Changes';globalThis.renders=0;render=()=>{renders++};remember=()=>{};globalThis.done=false;
+    api=async path=>path==='/api/reviews'?{reviews:[]}:{review:{id:path.endsWith('latest')?'latest':'wallet',pr_number:1,execution:done?'completed':'running'},bundle:{snapshot:{},contract:{path:'a'},ai_review:{findings:[]},verification:{status:done?'verified':'inconclusive'}}};`);
+  await read("refresh()");
+  read("done=true");
+  await read("refresh()");
+  assert.equal(
+    read("state.cache.get('latest').bundle.verification.status"),
+    "verified",
+  );
+  assert.equal(read("renders"), 2);
+});
