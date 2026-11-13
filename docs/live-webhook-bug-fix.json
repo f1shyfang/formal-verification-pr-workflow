@@ -1,0 +1,162 @@
+{
+  "observed_at": "2026-11-13T12:34:18.044815+00:00",
+  "provenance": "Two real git pushes; authentic GitHub pull_request/synchronize deliveries through the login-managed HTTPS tunnel; automatic inbox, review and publication workers. No manual delivery, redelivery or review/reconciliation trigger.",
+  "repository": "f1shyfang/formal-verification-pr-workflow",
+  "pr": 1,
+  "webhook_id": 711289619,
+  "phases": [
+    {
+      "phase": "buggy",
+      "head_sha": "9a17947da18c292b31115c2b8b0d220c8c3410b3",
+      "review_id": "f46954d931c1c85e33a79ea9289cc2537efda4391a61fcd8433d1561c946ff10",
+      "execution": "completed",
+      "publication": "published",
+      "received_at": "2026-11-13T23:33:00.602308+11:00",
+      "published_at": "2026-11-13T23:33:14.870643+11:00",
+      "verification": "violated",
+      "counterexample": {
+        "amount": "1",
+        "balance": "1"
+      },
+      "replay": {
+        "actual": "1",
+        "status": "confirmed",
+        "expected": "1"
+      },
+      "baseline": "verified",
+      "regression": "regression",
+      "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+      "ai_review": {
+        "status": "complete",
+        "cost_usd": 0.0001475,
+        "findings": [
+          {
+            "line": 2,
+            "path": "demo/remaining.ts",
+            "actual": "Returns balance (5n), because amount < balance is false at equality.",
+            "trigger": "balance = 5n, amount = 5n",
+            "category": "contract_violation",
+            "expected": "Return balance - amount (0n), as required by the approved ensures contract.",
+            "severity": "high",
+            "explanation": "The changed conditional returns the original balance whenever amount is equal to or greater than balance. At the valid boundary amount = balance, the result violates the required subtraction.",
+            "evidence_ids": [
+              "src-906a5399bd070ac4"
+            ]
+          }
+        ],
+        "model_id": "gpt-6-luna",
+        "omissions": [],
+        "duration_ms": 3341,
+        "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+        "input_tokens": 785,
+        "output_tokens": 138
+      },
+      "explanation": {
+        "text": "Verification is violated for `remaining` under the stated assumptions. The counterexample `balance = 1, amount = 1` satisfies the assumptions, and the source postcondition is false. Replay is confirmed: the translated and source outputs both equal `1`, showing that source execution agrees with the translation for this case\u2014not that the postcondition holds. This establishes a violation scoped to the stated assumptions and property.",
+        "status": "complete",
+        "cost_usd": 9.17e-05,
+        "duration_ms": 2099,
+        "input_tokens": 452,
+        "output_tokens": 93
+      },
+      "delivery": {
+        "id": "3853816560804167680",
+        "guid": "5c0a8830-df5e-11f1-99ed-dee4ef234683",
+        "delivered_at": "2026-11-13T12:33:00.765Z",
+        "redelivery": false,
+        "duration": 0.65,
+        "status": "OK",
+        "status_code": 202,
+        "event": "pull_request",
+        "action": "synchronize",
+        "installation_id": null,
+        "repository_id": 1456470319,
+        "url": "",
+        "throttled_at": null
+      },
+      "delivery_request_head_matches": true,
+      "comment": {
+        "comment_id": 6851133726,
+        "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+        "updated_at": "2026-11-13T12:33:16Z",
+        "summary_count": 1,
+        "head_sha_present": true
+      },
+      "budget_after": {
+        "reservations": 12,
+        "reserved_usd": 0.0151651
+      }
+    },
+    {
+      "phase": "fixed",
+      "head_sha": "d108ad0cff2fa2455ab916078bacaf3c5c7067ff",
+      "review_id": "f561a19b7323f8afab4374b42dd5a0628f23005a28a2c3be9dd0ff78b4f8de57",
+      "execution": "completed",
+      "publication": "published",
+      "received_at": "2026-11-13T23:33:32.915428+11:00",
+      "published_at": "2026-11-13T23:33:44.840492+11:00",
+      "verification": "verified",
+      "counterexample": null,
+      "replay": {
+        "status": "not_needed"
+      },
+      "baseline": "verified",
+      "regression": "holds_within_scope",
+      "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+      "ai_review": {
+        "status": "complete",
+        "cost_usd": 7.879999999999999e-05,
+        "findings": [],
+        "model_id": "gpt-6-luna",
+        "omissions": [],
+        "duration_ms": 2197,
+        "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+        "input_tokens": 708,
+        "output_tokens": 16
+      },
+      "explanation": {
+        "text": "Verification succeeded for `remaining` at revision `d108ad0cff2fa2455ab916078bacaf3c5c7067ff`. Under the stated assumptions (`balance` is between 0 and 1,000,000, and `amount` is between 0 and `balance`), the result is verified to equal `balance - amount`. Replay was not needed.",
+        "status": "complete",
+        "cost_usd": 8.480000000000001e-05,
+        "duration_ms": 1686,
+        "input_tokens": 398,
+        "output_tokens": 90
+      },
+      "delivery": {
+        "id": "3853816630205227008",
+        "guid": "6f3489b0-df5e-11f1-9906-43134aa8b610",
+        "delivered_at": "2026-11-13T12:33:33.073Z",
+        "redelivery": false,
+        "duration": 0.39,
+        "status": "OK",
+        "status_code": 202,
+        "event": "pull_request",
+        "action": "synchronize",
+        "installation_id": null,
+        "repository_id": 1456470319,
+        "url": "",
+        "throttled_at": null
+      },
+      "delivery_request_head_matches": true,
+      "comment": {
+        "comment_id": 6851133726,
+        "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+        "updated_at": "2026-11-13T12:33:46Z",
+        "summary_count": 1,
+        "head_sha_present": true
+      },
+      "budget_after": {
+        "reservations": 14,
+        "reserved_usd": 0.0176797
+      }
+    }
+  ],
+  "same_comment": true,
+  "summary_count": 1,
+  "fix_restored": true,
+  "estimated_incremental_cost_usd": 0.00040280000000000003,
+  "estimated_cumulative_usage_cost_usd": 0.0013963,
+  "conservative_cumulative_reserved_usd": 0.0176797,
+  "session_cap_usd": 0.5,
+  "user_ceiling_usd": 3
+}
