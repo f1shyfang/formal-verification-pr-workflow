@@ -1,3 +1,10 @@
+import {
+  writeStateAtomic,
+  readState,
+  managedHook,
+  pendingHookState,
+  activeHookState,
+} from "./lib/service-state.mjs";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile, writeFile } from "node:fs/promises";
@@ -15,17 +22,26 @@ const secret = JSON.parse(
 ).GITHUB_WEBHOOK_SECRET;
 if (typeof secret !== "string" || secret.length < 32)
   throw Error("Existing local webhook secret is required");
-const health = await fetch("http://127.0.0.1:3000/healthz", {
-  signal: AbortSignal.timeout(3000),
-});
-if (!health.ok) throw Error("Start the local engine before the webhook tunnel");
-const statePath = ".env.webhook-state.json";
-let previous;
-try {
-  previous = JSON.parse(await readFile(statePath, "utf8"));
-} catch (e) {
-  if (e.code !== "ENOENT") throw e;
+// Login agents can start before PostgreSQL and the engine. Wait without creating a tunnel first.
+let engineReady = false;
+for (let attempt = 0; attempt < 120; attempt++) {
+  try {
+    const health = await fetch("http://127.0.0.1:3000/healthz", {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (health.ok) {
+      engineReady = true;
+      break;
+    }
+  } catch {}
+  if (attempt === 0)
+    console.log("Waiting for the local engine before starting the tunnel.");
+  await new Promise((r) => setTimeout(r, 1000));
 }
+if (!engineReady)
+  throw Error("Local engine is unavailable; service manager may retry");
+const statePath = ".env.webhook-state.json";
+let previous = await readState(statePath);
 if (previous && previous.repository !== repository)
   throw Error("Saved webhook belongs to a different repository");
 const api = async (path) => {
@@ -33,6 +49,7 @@ const api = async (path) => {
     const { stdout } = await run("gh", ["api", path], {
       encoding: "utf8",
       timeout: 20000,
+      signal: abort.signal,
     });
     return stdout ? JSON.parse(stdout) : null;
   } catch {
@@ -72,6 +89,8 @@ const childEnv = {
   TMPDIR: process.env.TMPDIR,
   WEBHOOK_GATEWAY_PORT: String(port),
 };
+const tunnelConfig = ".env.webhook-tunnel.json";
+await writeFile(tunnelConfig, "{}\n", { mode: 0o600 });
 const gateway = spawn(
   process.execPath,
   ["--import", "tsx", "apps/engine/webhook-gateway-main.ts"],
@@ -82,7 +101,7 @@ const tunnel = spawn(
   [
     "tunnel",
     "--config",
-    "/dev/null",
+    tunnelConfig,
     "--no-autoupdate",
     "--protocol",
     "http2",
@@ -93,6 +112,9 @@ const tunnel = spawn(
 );
 let stopping = false,
   setup = false,
+  desiredBase,
+  configuredBase,
+  logTail = "",
   hookId,
   endpoint;
 const abort = new AbortController();
@@ -140,7 +162,7 @@ async function configure(base) {
   endpoint = base + "/webhooks/github";
   const deadline = Date.now() + 90000;
   let ready = false;
-  while (!stopping && Date.now() < deadline) {
+  while (!stopping && base === desiredBase && Date.now() < deadline) {
     try {
       const r = await fetch(endpoint, {
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(5000)]),
@@ -153,6 +175,7 @@ async function configure(base) {
     } catch {}
     await new Promise((r) => setTimeout(r, 1000));
   }
+  if (base !== desiredBase) return;
   if (!ready) throw Error("Public webhook tunnel did not become ready");
   const repo = await api("repos/" + repository);
   if (repo.id !== 1456470319)
@@ -160,32 +183,11 @@ async function configure(base) {
       "Only the approved demo repository is supported by this helper",
     );
   const hooks = await api(`repos/${repository}/hooks?per_page=100`);
-  let existing = previous?.hook_id
-    ? hooks.find((h) => h.id === previous.hook_id)
-    : undefined;
-  if (existing && existing.config.url !== previous.public_url)
-    throw Error(
-      "Managed webhook was changed externally; refusing to overwrite it",
-    );
-  if (!existing && previous?.public_url)
-    existing = hooks.find((h) => h.config.url === previous.public_url);
-  if (stopping) return;
-  await writeFile(
-    statePath,
-    JSON.stringify(
-      {
-        managed_by: "scoped-pr-demo-local",
-        repository,
-        repository_id: repo.id,
-        hook_id: existing?.id ?? null,
-        public_url: endpoint,
-        updated_at: new Date().toISOString(),
-      },
-      null,
-      2,
-    ) + "\n",
-    { mode: 0o600 },
-  );
+  const existing = managedHook(hooks, previous, repository);
+  if (stopping || base !== desiredBase) return;
+  hookId = existing?.id;
+  previous = pendingHookState(repository, repo.id, endpoint, existing);
+  await writeStateAtomic(statePath, previous);
   const data = {
     active: true,
     events: ["pull_request"],
@@ -197,24 +199,8 @@ async function configure(base) {
     existing ? data : { name: "web", ...data },
   );
   hookId = receipt.id;
-  await writeFile(
-    statePath,
-    JSON.stringify(
-      {
-        managed_by: "scoped-pr-demo-local",
-        repository,
-        repository_id: repo.id,
-        hook_id: hookId,
-        public_url: endpoint,
-        events: receipt.events,
-        active: receipt.active,
-        updated_at: new Date().toISOString(),
-      },
-      null,
-      2,
-    ) + "\n",
-    { mode: 0o600 },
-  );
+  previous = activeHookState(repository, repo.id, endpoint, receipt);
+  await writeStateAtomic(statePath, previous);
   if (stopping) {
     await mutate(`repos/${repository}/hooks/${hookId}`, "PATCH", {
       active: false,
@@ -234,16 +220,33 @@ async function configure(base) {
     }),
   );
 }
+async function updateDesiredTunnel() {
+  if (setup || stopping) return;
+  setup = true;
+  try {
+    while (!stopping && desiredBase !== configuredBase) {
+      const base = desiredBase;
+      await configure(base);
+      if (base === desiredBase) configuredBase = base;
+    }
+  } catch (e) {
+    if (!stopping) console.error(e.message);
+    void stop(1);
+  } finally {
+    setup = false;
+  }
+}
 function logs(data) {
   const line = data.toString();
   process.stdout.write(line);
-  const base = line.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i)?.[0];
-  if (base && !setup && !stopping) {
-    setup = true;
-    void configure(base).catch((e) => {
-      if (!stopping) console.error(e.message);
-      void stop(1);
-    });
+  logTail = (logTail + line).slice(-8192);
+  const matches = [
+    ...logTail.matchAll(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi),
+  ];
+  const base = matches.at(-1)?.[0];
+  if (base && base !== desiredBase && !stopping) {
+    desiredBase = base;
+    void updateDesiredTunnel();
   }
 }
 tunnel.stdout.on("data", logs);

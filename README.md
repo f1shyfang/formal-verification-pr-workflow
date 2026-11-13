@@ -26,6 +26,8 @@ Each database test creates and removes its own random schema. Without that varia
 
 ## Local engine and live GitHub demonstration
 
+On this Mac, login agents now supervise the engine, dashboard and webhook tunnel. Inspect them with `node scripts/local-services.mjs status`; [service controls](docs/local-services.md) cover restart and removal. To use the foreground examples below, first unload the agents with `node scripts/local-services.mjs stop`.
+
 The user authorized `f1shyfang/formal-verification-pr-workflow` (repository ID `1456470319`) as the controlled repository and automatic advisory comments. `npm run local:demo` uses those defaults, the trusted `config/demo-contract.json`, the existing `gh` keychain authorization in memory, and a dedicated `formal_pr_demo` database. An existing `.env.local` can select a different database; the command below explicitly selects local PostgreSQL. It migrates that database and starts the engine and authenticated dashboard on loopback ports 3000 and 4318.
 
 ```sh
@@ -52,7 +54,7 @@ The engine exposes:
 - `GET /v1/reviews/{id}`: scoped detail, immutable artifacts and latest bundle.
 - `GET /healthz`: minimal health response.
 
-For real automatic GitHub deliveries, keep the local engine running and start `npm run webhook:local` in a second terminal. It configures a signed repository webhook through a temporary HTTPS tunnel that exposes only the webhook endpoint. [Webhook setup and lifecycle](docs/webhooks.md) describes restart, shutdown and recovery. The read API and dashboard stay local. The real push-to-review path and GitHub redelivery have been exercised; a manually signed local delivery remains a separate handler test.
+The login agents configure real GitHub delivery through a temporary HTTPS tunnel that exposes only the webhook endpoint. [Webhook setup and lifecycle](docs/webhooks.md) describes forwarding and recovery; [service controls](docs/local-services.md) cover login startup and crash restarts. The read API and dashboard stay local. The real push-to-review path and GitHub redelivery have been exercised; a manually signed local delivery remains a separate handler test.
 
 ```sh
 node --env-file=.env.local --import tsx apps/engine/cli.ts reconcile

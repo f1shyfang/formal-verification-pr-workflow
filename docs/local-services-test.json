@@ -1,0 +1,95 @@
+{
+  "observed_at": "2026-11-13T12:22:49.169Z",
+  "login_agents": [
+    {
+      "label": "dev.michaelf.formal-pr.engine",
+      "run_at_load": true,
+      "keep_alive": true,
+      "throttle_seconds": 15,
+      "abandon_process_group": false,
+      "environment_keys": [
+        "DATABASE_URL",
+        "PATH",
+        "PER_RUN_BUDGET_USD",
+        "SESSION_BUDGET_USD"
+      ],
+      "credentials_in_plist": false
+    },
+    {
+      "label": "dev.michaelf.formal-pr.webhook",
+      "run_at_load": true,
+      "keep_alive": true,
+      "throttle_seconds": 15,
+      "abandon_process_group": false,
+      "environment_keys": ["PATH"],
+      "credentials_in_plist": false
+    }
+  ],
+  "login_verification": "RunAtLoad enabled and bootstrapped in the current GUI login session; no logout/reboot performed",
+  "postgres_login_service": "homebrew.mxcl.postgresql@18 (already installed, RunAtLoad and KeepAlive enabled)",
+  "engine_restart": {
+    "old_parent_pid": 11027,
+    "killed_child_pid": 11054,
+    "new_parent_pid": 11496,
+    "recovery_ms": 5353,
+    "health_status": 200,
+    "launch_count": 2
+  },
+  "webhook_restart": {
+    "killed_parent_pid": 11032,
+    "old_tunnel_pid": 11070,
+    "new_parent_pid": 11636,
+    "old_tunnel_terminated": true,
+    "old_url": "https://houses-kids-posted-mai.trycloudflare.com/webhooks/github",
+    "new_url": "https://damaged-completion-garage-acts.trycloudflare.com/webhooks/github",
+    "hook_id": 711289619,
+    "hook_id_preserved": true,
+    "github_active": true,
+    "recovery_ms": 83575,
+    "launch_count": 2
+  },
+  "real_github_redelivery": {
+    "id": "3853815243404754944",
+    "guid": "0dad4a60-df59-11f1-8b8d-e628d5d89d57",
+    "event": "pull_request",
+    "action": "synchronize",
+    "status": "OK",
+    "status_code": 202,
+    "duration": 0.47,
+    "delivered_at": "2026-11-13T12:22:47.309Z",
+    "redelivery": true
+  },
+  "public_read_status": 404,
+  "budget_before": {
+    "reservations": 10,
+    "reserved_usd": 0.0125985,
+    "reviews": 7
+  },
+  "budget_after": {
+    "reservations": 10,
+    "reserved_usd": 0.0125985,
+    "reviews": 7
+  },
+  "additional_model_calls": 0,
+  "session_cap_usd": 0.5,
+  "user_ceiling_usd": 3,
+  "final_status": [
+    {
+      "label": "dev.michaelf.formal-pr.engine",
+      "loaded": true,
+      "state": "running",
+      "pid": 11496,
+      "runs": 2,
+      "last_exit_code": "0"
+    },
+    {
+      "label": "dev.michaelf.formal-pr.webhook",
+      "loaded": true,
+      "state": "running",
+      "pid": 11636,
+      "runs": 2,
+      "last_exit_code": null
+    }
+  ],
+  "unit_tests_passed": 5
+}
