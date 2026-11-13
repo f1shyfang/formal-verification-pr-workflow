@@ -272,6 +272,11 @@ function renderCode(parent, source, b, key, baseline = false, diff = false) {
     parent.append(scroller);
     return;
   }
+  if (source?.media_type && ['image/png','image/jpeg'].includes(source.media_type)) {
+    const image = el('img'); image.src = 'data:' + source.media_type + ';base64,' + source.content;
+    image.alt = source.path + ' · reviewed image'; image.style.maxWidth = '100%';
+    scroller.append(image); parent.append(scroller); return;
+  }
   const content = diff ? b.snapshot.diff : source.content;
   if (!content)
     scroller.append(el('p', 'No diff was recorded.', 'notice-inline'));
@@ -563,14 +568,16 @@ function findingWorkspace(b) {
 }
 function findingChanges(before, after) {
   const key = f => JSON.stringify([f.path, f.category, f.trigger]);
-  const remaining = new Map((before.findings ?? []).map(f => [key(f), f]));
+  const remaining = new Map();
+  for (const f of before.findings ?? []) {const k=key(f);if(!remaining.has(k)) remaining.set(k, []);remaining.get(k).push(f);}
   const rows = [];
   for (const finding of after.findings ?? []) {
-    const old = remaining.get(key(finding));
-    remaining.delete(key(finding));
+    const matches = remaining.get(key(finding)) ?? [];
+    const index = matches.findIndex(f => f.line === finding.line);
+    const old = matches.length ? matches.splice(index < 0 ? 0 : index, 1)[0] : undefined;
     rows.push({status: !old ? 'New' : JSON.stringify(old) === JSON.stringify(finding) ? 'Unchanged' : 'Updated', before: old, after: finding});
   }
-  for (const finding of remaining.values()) rows.push({status:'No longer reported', before:finding});
+  for (const matches of remaining.values()) for (const finding of matches) rows.push({status:'No longer reported', before:finding});
   return rows;
 }
 function comparisonPicker(page) {
@@ -587,6 +594,34 @@ function comparisonPicker(page) {
   label.append(select);
   page.append(label);
 }
+function evidenceCanonical(value) {
+  if (Array.isArray(value)) return value.map(evidenceCanonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k,evidenceCanonical(value[k])]));
+  return value;
+}
+function solverEvidenceRows(before, after) {
+  return [...new Set([...Object.keys(before),...Object.keys(after)])].map(key => ({
+    key, before: before[key], after: after[key],
+    changed: JSON.stringify(evidenceCanonical(before[key])) !== JSON.stringify(evidenceCanonical(after[key]))
+  }));
+}
+function solverComparison(parent, before, after, left, right) {
+  const rows = solverEvidenceRows(before, after);
+  const changed = rows.filter(r => r.changed);
+  const s = section(parent, 'Solver evidence · side by side');
+  s.id = 'solver-comparison';
+  s.append(el('p', changed.length ? 'Changed fields: ' + changed.map(r => r.key).join(', ') + '. Highlighted below.' : 'All recorded solver evidence is identical.', 'notice-inline'));
+  const t = table(s, ['Recorded field', left, right], []);
+  const body = t.querySelector('tbody');
+  for (const row of rows) {
+    const tr = el('tr', undefined, row.changed ? 'evidence-changed' : '');
+    tr.append(el('th', human(row.key) + (row.changed ? ' · Changed' : '')));
+    for (const value of [row.before,row.after]) {
+      const td = el('td'); td.append(el('pre', value === undefined ? 'Not recorded' : typeof value === 'string' ? value : JSON.stringify(value, null, 2))); tr.append(td);
+    }
+    body.append(tr);
+  }
+}
 function compareReviews(page, before, data) {
   if (!data?.bundle) {
     page.append(el('p', data ? 'This run has no completed results yet.' : 'Loading comparison…', 'notice-inline'));
@@ -595,7 +630,7 @@ function compareReviews(page, before, data) {
   const after = data.bundle;
   const left = short(before.snapshot.identity.head_sha), right = short(after.snapshot.identity.head_sha);
   const summary = section(page, left + ' → ' + right);
-  table(summary, ['Evidence', left, right], [
+  const comparisonTable = table(summary, ['Evidence', left, right], [
     ['Solver outcome', outcome(before.verification)[0], outcome(after.verification)[0]],
     ['Source replay', replayLabel(before.verification), replayLabel(after.verification)],
     ['Counterexample inputs', JSON.stringify(before.verification.counterexample ?? null), JSON.stringify(after.verification.counterexample ?? null)],
@@ -609,13 +644,15 @@ function compareReviews(page, before, data) {
     ['AI omissions', (before.ai_review.omissions ?? []).join('; ') || 'None', (after.ai_review.omissions ?? []).join('; ') || 'None'],
     ['AI findings', before.ai_review.findings.length, after.ai_review.findings.length]
   ]);
+  for (const row of comparisonTable.querySelectorAll('tbody tr')) {
+    if (row.children[1].textContent !== row.children[2].textContent) {row.classList.add('evidence-changed'); row.children[0].append(el('span', ' · Changed'));}
+  }
   if (before.verification.contract_hash !== after.verification.contract_hash || before.verification.solver_version !== after.verification.solver_version || before.verification.translator_version !== after.verification.translator_version)
     summary.append(el('p', 'Solver configurations differ; these outcomes do not establish a regression.', 'notice-inline'));
   if (before.ai_review.prompt_hash !== after.ai_review.prompt_hash || before.ai_review.model_id !== after.ai_review.model_id)
     summary.append(el('p', 'AI model or review instructions changed between these runs.', 'notice-inline'));
   if (['queued','running'].includes(data.review.execution)) summary.append(el('p', 'Comparison run is in progress. Showing its previous completed evidence.', 'notice-inline'));
-  disclosure(summary, left + ' · solver evidence', JSON.stringify(before.verification, null, 2), 'compare-solver-before');
-  disclosure(summary, right + ' · solver evidence', JSON.stringify(after.verification, null, 2), 'compare-solver-after');
+  solverComparison(page, before.verification, after.verification, left, right);
   const findings = section(page, 'AI finding changes');
   const changes = findingChanges(before.ai_review, after.ai_review);
   if (!changes.length) findings.append(el('p', 'Neither run reported AI findings.'));
@@ -1417,6 +1454,8 @@ async function refresh() {
       const requested = params.get('review');
       state.selected = requested && /^[a-f0-9]{64}$/.test(requested) ? requested : state.rows[0]?.id ?? null;
       if (params.get('finding') === 'ai') state.finding = 'ai:summary';
+      const compare = params.get('compare');
+      if (compare && /^[a-f0-9]{64}$/.test(compare) && compare !== state.selected) { state.compare = compare; state.tab = 'Changes'; }
       state.queue = !state.selected;
     }
     const id = state.selected;

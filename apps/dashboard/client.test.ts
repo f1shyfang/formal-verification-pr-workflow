@@ -281,3 +281,20 @@ test("comparison refresh reloads both saved results when the target finishes", a
   );
   assert.equal(read("renders"), 2);
 });
+
+test("comparison link opens Changes with both specified revisions", async () => {
+  const {context,read}=runtime();
+  const wallet='a'.repeat(64), latest='b'.repeat(64);
+  context.location={search:'?review='+wallet+'&compare='+latest};
+  read(`render=()=>{};remember=()=>{};api=async path=>path==='/api/reviews'?{reviews:[]}:{review:{pr_number:2,execution:'completed'},bundle:null};`);
+  await read('refresh()');
+  assert.equal(read('state.selected'),wallet);
+  assert.equal(read('state.compare'),latest);
+  assert.equal(read('state.tab'),'Changes');
+});
+
+test('solver evidence comparison highlights changed and missing fields without key-order noise', () => {
+  const {read}=runtime();
+  read(`globalThis.rows=solverEvidenceRows({status:'verified',source_sha:'old',duration_ms:100,assumptions:{a:1,b:2},reason:null},{status:'verified',source_sha:'new',duration_ms:200,assumptions:{b:2,a:1},query:'unsat'});`);
+  assert.equal(read("rows.filter(r=>r.changed).map(r=>r.key).join(',')"),'source_sha,duration_ms,reason,query');
+});

@@ -13,7 +13,7 @@ const headers = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "content-security-policy":
-    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-src 'self' about:; base-uri 'none'; frame-ancestors 'self'",
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-src 'self' about:; base-uri 'none'; frame-ancestors 'self'",
 };
 const response = (
   body: string,
@@ -118,7 +118,7 @@ export async function dashboardFetch(
         upstream.status === 401 || upstream.status === 403 ? 403 : 502,
       );
     const text = await upstream.text();
-    if (text.length > 2_000_000)
+    if (text.length > 8_000_000)
       return response('{"error":"Response too large"}', 502);
     return response(text, upstream.status);
   } catch {
