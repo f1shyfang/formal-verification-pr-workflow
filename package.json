@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pages:build": "tsx scripts/build-pages.ts",
     "quokkas": "tsx apps/quokkas/local.ts",
     "test": "tsx --test packages/*/*.test.ts apps/engine/*.test.ts apps/dashboard/*.test.ts tests/*.test.ts",
     "typecheck": "tsc --noEmit",

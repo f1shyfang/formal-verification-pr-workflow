@@ -79,6 +79,10 @@ The adapter limits serialized input, validates structured findings against suppl
 
 ## Dashboard and Sites
 
+The public static site is hosted at [Peanut on GitHub Pages](https://f1shyfang.github.io/formal-verification-pr-workflow/). The [workflow walkthrough](https://f1shyfang.github.io/formal-verification-pr-workflow/walkthrough.html) and [Pocket wallet demo](https://f1shyfang.github.io/formal-verification-pr-workflow/application.html) are also available. These pages contain no live dashboard data or credentials.
+
+Run `npm run pages:build` to generate the static publishing files in ignored `artifacts/pages/`. GitHub Pages publishes the root of `MichaelF/github-pages`; deploy only the generated files to that branch. Source branch pushes do not automatically update the public site. The live authenticated dashboard still requires the server below.
+
 `apps/dashboard/worker.ts` is a server-backed Worker entry point. Build it with `npm run dashboard:build`; output is `apps/dashboard/dist/server/index.js`. Configure server-side `ENGINE_URL`, `ENGINE_READ_TOKEN`, `ALLOWED_REPOSITORY_ID`, and `ALLOWED_VIEWER_IDS`. The hosted identity header must come only from Sites dispatch. Map every viewer ID to real repository authorization; ChatGPT identity alone is insufficient.
 
 The local adapter strips incoming hosted identity headers and uses its separate local credential. All routes authorize before proxying and use `Cache-Control: no-store`. The engine read token never reaches browser JavaScript. A remote Site cannot reach this Mac's loopback engine; no live private Site deployment is claimed for the local-engine configuration.
