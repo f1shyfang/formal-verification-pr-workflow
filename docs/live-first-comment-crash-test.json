@@ -1,0 +1,274 @@
+{
+  "observed_at": "2026-11-13T13:43:16.075561+00:00",
+  "provenance": "New controlled demo PR; authentic GitHub opened webhook; normal review and model work; actual first comment POST accepted with 201; engine SIGKILL before comment ID persistence; launchd recovery discovers owned marker and PATCHes the existing comment. No manual retry or synthetic delivery.",
+  "publication_after": {
+    "repository_id": 1456470319,
+    "pr_number": 8,
+    "desired_review_id": "ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f",
+    "desired_hash": "3ec2916fb1f290e566082948f07ed7c507884fc6d0dc3bdd021eb2b549f95075",
+    "comment_id": 6854665043,
+    "state": "published",
+    "retry_at": "2026-11-14T00:43:38.190223+11:00",
+    "updated_at": "2026-11-14T00:43:11.445836+11:00"
+  },
+  "events": [
+    {
+      "time": "2026-11-13T13:42:34.197Z",
+      "pid": 89149,
+      "event": "model_dispatch",
+      "kind": "review"
+    },
+    {
+      "time": "2026-11-13T13:42:35.342Z",
+      "pid": 89149,
+      "event": "model_response_headers",
+      "kind": "review",
+      "status": 200
+    },
+    {
+      "time": "2026-11-13T13:42:35.350Z",
+      "pid": 89149,
+      "event": "model_dispatch",
+      "kind": "explanation"
+    },
+    {
+      "time": "2026-11-13T13:42:37.325Z",
+      "pid": 89149,
+      "event": "model_response_headers",
+      "kind": "explanation",
+      "status": 200
+    },
+    {
+      "time": "2026-11-13T13:42:38.574Z",
+      "pid": 89149,
+      "event": "comment_discovery",
+      "pr_number": 8,
+      "status": 200,
+      "candidates": []
+    },
+    {
+      "time": "2026-11-13T13:42:38.576Z",
+      "pid": 89149,
+      "event": "comment_create_started",
+      "pr_number": 8
+    },
+    {
+      "time": "2026-11-13T13:42:39.290Z",
+      "pid": 89149,
+      "event": "comment_created",
+      "status": 201,
+      "pr_number": 8,
+      "comment_id": 6854665043,
+      "owner_id": 148020167,
+      "created_at": "2026-11-13T13:42:38Z",
+      "head_sha_present": true,
+      "body_hash": "9593d1ef95d88afe19dadf2d89f236583e7b2f5161d12845a57e77589bc0c760"
+    },
+    {
+      "time": "2026-11-13T13:42:39.305Z",
+      "pid": 89149,
+      "event": "engine_sigkill_after_comment_creation",
+      "remote_comment_id": 6854665043,
+      "publication": {
+        "repository_id": "1456470319",
+        "pr_number": 8,
+        "desired_review_id": "ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f",
+        "desired_hash": "3ec2916fb1f290e566082948f07ed7c507884fc6d0dc3bdd021eb2b549f95075",
+        "comment_id": null,
+        "state": "uncertain",
+        "retry_at": "2026-11-13T13:43:07.361Z",
+        "updated_at": "2026-11-13T13:42:37.361Z",
+        "head_sha": "2450932730ce0e3494b4216380b4f391adcbead2",
+        "execution": "completed",
+        "attempt_count": 1,
+        "fence": "1",
+        "manual_retry_count": 0
+      },
+      "reservations": [
+        {
+          "key": "35b22dd238a9df30d649f87b1d6a8a06bcaa59bfc3d97b6cea0936c7441200b2:ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f:manual-0:review:0",
+          "kind": "review",
+          "maximum_usd": "0.0018669000000000001",
+          "state": "reserved"
+        },
+        {
+          "key": "fc6a956c3a93fb094907260e6170d72f7f933aefe7e2d00d6c8619bd91b9b81c:ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f:manual-0:explanation:0",
+          "kind": "explanation",
+          "maximum_usd": "0.0006942999999999999",
+          "state": "reserved"
+        }
+      ],
+      "artifacts": [
+        {
+          "kind": "ai_review",
+          "content_hash": "a83842fa55ab7f5f4015bbb6af71149e93f8ca772291a65cc50435744ee45266"
+        },
+        {
+          "kind": "bundle",
+          "content_hash": "3ec2916fb1f290e566082948f07ed7c507884fc6d0dc3bdd021eb2b549f95075"
+        },
+        {
+          "kind": "contract",
+          "content_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75"
+        },
+        {
+          "kind": "explanation",
+          "content_hash": "bfff3bb800d2f2890d55dc9ea8e35682c2ece47559364f9e425b6538ec8c7907"
+        },
+        {
+          "kind": "snapshot",
+          "content_hash": "ea34d8078abf24bc7189a355b0c6f639d18b8b0309e091849ff401c6c2981c7f"
+        },
+        {
+          "kind": "verification",
+          "content_hash": "30b9d0fe1a6f9647c74a6d08b2880de45fbb22351c0ba8ff10a9505eeeaa3f58"
+        }
+      ],
+      "create_response_not_returned_to_publisher": true
+    },
+    {
+      "time": "2026-11-13T13:43:10.059Z",
+      "pid": 90148,
+      "event": "comment_discovery",
+      "pr_number": 8,
+      "status": 200,
+      "candidates": [
+        {
+          "id": 6854665043,
+          "owner_id": 148020167,
+          "head_sha_present": true
+        }
+      ]
+    },
+    {
+      "time": "2026-11-13T13:43:10.063Z",
+      "pid": 90148,
+      "event": "comment_patch_started",
+      "comment_id": 6854665043
+    },
+    {
+      "time": "2026-11-13T13:43:10.860Z",
+      "pid": 90148,
+      "event": "comment_patch_accepted",
+      "status": 200,
+      "comment_id": 6854665043,
+      "updated_at": "2026-11-13T13:43:10Z",
+      "head_sha_present": true
+    }
+  ],
+  "recovered_health": {
+    "observed_at": "2026-11-13T13:43:15.321946+00:00",
+    "status": 200,
+    "engine_pid": 90148
+  },
+  "summary_count": 1,
+  "initial_summary_count": 0,
+  "logical_review_count": 1,
+  "review_attempt_count": 1,
+  "manual_retry_count": 0,
+  "review_artifacts_unchanged_after_crash": true,
+  "target_reservations_unchanged_after_crash": true,
+  "all_prior_reservations_preserved": true,
+  "comment_create_count": 1,
+  "comment_patch_count": 1,
+  "initial_model_dispatch_count": 2,
+  "recovery_model_dispatch_count": 0,
+  "model_reservations_for_new_review": [
+    {
+      "key": "35b22dd238a9df30d649f87b1d6a8a06bcaa59bfc3d97b6cea0936c7441200b2:ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f:manual-0:review:0",
+      "kind": "review",
+      "maximum_usd": 0.0018669000000000001,
+      "state": "reserved",
+      "created_at": "2026-11-14T00:42:34.192423+11:00",
+      "review_key": "9526fc29689d7e4e8ad65d6e905a64be75cd08ee9795212353dd42795ed92616"
+    },
+    {
+      "key": "fc6a956c3a93fb094907260e6170d72f7f933aefe7e2d00d6c8619bd91b9b81c:ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f:manual-0:explanation:0",
+      "kind": "explanation",
+      "maximum_usd": 0.0006942999999999999,
+      "state": "reserved",
+      "created_at": "2026-11-14T00:42:35.347709+11:00",
+      "review_key": "9526fc29689d7e4e8ad65d6e905a64be75cd08ee9795212353dd42795ed92616"
+    }
+  ],
+  "initial_review_estimated_cost_usd": 0.00016340000000000001,
+  "initial_review_reserved_usd": 0.0025612,
+  "recovery_model_cost_usd": 0,
+  "cumulative_reservations_before": 243,
+  "cumulative_reservations_after": 245,
+  "cumulative_reserved_before_usd": 0.4542718,
+  "cumulative_reserved_after_usd": 0.456833,
+  "session_cap_usd": 0.5,
+  "user_ceiling_usd": 3,
+  "crash_probe_removed": true,
+  "original_launch_configuration_restored": true,
+  "normal_engine_health": 200,
+  "repository": "f1shyfang/formal-verification-pr-workflow",
+  "pr_number": 8,
+  "pr_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/8",
+  "head_sha": "2450932730ce0e3494b4216380b4f391adcbead2",
+  "delivery": {
+    "id": "3853825507168641024",
+    "guid": "0f24f870-df68-11f1-9216-73e4f01bb838",
+    "delivered_at": "2026-11-13T13:42:26.78Z",
+    "redelivery": false,
+    "duration": 0.63,
+    "status": "OK",
+    "status_code": 202,
+    "event": "pull_request",
+    "action": "opened",
+    "installation_id": null,
+    "repository_id": 1456470319,
+    "url": "",
+    "throttled_at": null,
+    "request_head_matches": true
+  },
+  "review_after": {
+    "id": "ae92457f5c3df1820fc817c484149fc4ec14d02ff6ba6c3a97bacf2185f9448f",
+    "head_sha": "2450932730ce0e3494b4216380b4f391adcbead2",
+    "execution": "completed",
+    "publication": "published",
+    "attempt_count": 1,
+    "fence": 1,
+    "manual_retry_count": 0,
+    "latest_result_hash": "3ec2916fb1f290e566082948f07ed7c507884fc6d0dc3bdd021eb2b549f95075"
+  },
+  "comment": {
+    "id": 6854665043,
+    "html_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/8#issuecomment-6854665043",
+    "created_at": "2026-11-13T13:42:38Z",
+    "updated_at": "2026-11-13T13:43:10Z"
+  },
+  "verification": "verified",
+  "ai_review": {
+    "status": "complete",
+    "cost_usd": 9.010000000000001e-05,
+    "coverage": {
+      "files": 1,
+      "batches": 1,
+      "changed_lines": 1,
+      "completed_batches": 1
+    },
+    "findings": [],
+    "model_id": "gpt-6-luna",
+    "omissions": [],
+    "duration_ms": 1154,
+    "prompt_hash": "112e7c801a6246bbe81118e60350d5e57af3c1be326fac360397f91aa59bae4c",
+    "input_tokens": 821,
+    "output_tokens": 16
+  },
+  "explanation": {
+    "text": "Verification succeeded for `remaining` under the stated assumptions: `balance` is between 0 and 1,000,000, and `amount` is between 0 and `balance`. The verified property is that the result equals `balance - amount`. No replay was needed.",
+    "status": "complete",
+    "cost_usd": 7.33e-05,
+    "duration_ms": 1991,
+    "input_tokens": 398,
+    "output_tokens": 67
+  },
+  "publication_recovery_ms": 32141,
+  "latest_cumulative_budget_snapshot": {
+    "reservations": 265,
+    "reserved_usd": 0.4993203
+  },
+  "budget_scope": "The new demo review used one normal review call and one explanation call. Recovery made no model dispatches or new reservations. Later cumulative totals include concurrent reviews of other PRs, and all reservations remain counted. The enforced session cap remains $0.50."
+}
