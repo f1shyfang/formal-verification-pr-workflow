@@ -13,3 +13,5 @@ The publisher reads structured solver evidence to produce advisory Markdown. It 
 The dashboard is a server-backed Worker with a read-only engine token. Hosted identity comes from Sites dispatch, with an explicit viewer ID allowlist mapped to the repository. Local serving strips hosted identity headers and uses a separate local credential. All results use `no-store`. A labelled fixture mode binds only to loopback and contains synthetic revisions, not live repository results.
 
 The trusted computing base includes the parser/translator, concrete contract evaluator, OS isolation, Z3 and its runtime. There is no independent proof-certificate checker. This MVP never establishes whole-PR safety or caller correctness.
+
+Replay agreement compares the translated function output with the independently executed source output. Matching values confirm that translation and execution agree for the input; the approved postcondition can still be false. Model explanations receive those roles explicitly alongside the deterministic counterexample validation, and comments use the same labels.

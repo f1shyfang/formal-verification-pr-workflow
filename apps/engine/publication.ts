@@ -54,7 +54,13 @@ export function renderPublication(b: ReviewBundle) {
   if (v.reason) lines.push(esc(v.reason));
   if (v.counterexample)
     lines.push(
-      `**Solver-generated input:** ${code(v.counterexample)}\n\nReplay: ${esc(v.replay.status)} · expected ${code(v.replay.expected ?? "unavailable")} · actual ${code(v.replay.actual ?? "unavailable")}${v.replay.reason ? "  \n" + esc(v.replay.reason) : ""}`,
+      `**Solver-generated input:** ${code(v.counterexample)}\n\nReplay: ${esc(v.replay.status)} · translated output ${code(v.replay.expected ?? "unavailable")} · source replay output ${code(v.replay.actual ?? "unavailable")}${v.replay.reason ? "  \n" + esc(v.replay.reason) : ""}`,
+    );
+  if (v.status === "violated")
+    lines.push(
+      v.replay.status === "confirmed"
+        ? "The approved postcondition is false for this input. Matching replay outputs confirm agreement between the translated function and source execution."
+        : "The encoded postcondition is false for this input; source replay has not confirmed the violation.",
     );
   lines.push(
     `**AI review (${provider}):** ${esc(b.ai_review.status)} · model ${code(b.ai_review.model_id || "unconfigured")}`,

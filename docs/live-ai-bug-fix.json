@@ -1,0 +1,210 @@
+{
+  "observed_at": "2026-11-13T11:38:03.500Z",
+  "provenance": "Controlled real PR using locally signed deliveries, GPT-6 Luna, persisted solver evidence and actual GitHub advisory writes",
+  "initial_run_issue": "The AI review caught the bug, but the initial AI explanation confused expected/actual replay outputs with expected contract behavior. Its original response and comment are preserved in artifacts/live/openai-boundary-initial-bug.json.",
+  "correction": "Explanation input now explicitly names translated_output and source_output, and records the approved postcondition as false for a validated counterexample. Matching execution outputs confirm translation agreement; they do not establish the property. Publication and dashboard labels were clarified, with two focused regression tests.",
+  "initial_bug": {
+    "stage": "bug",
+    "observed_at": "2026-11-13T11:30:36.219Z",
+    "review_id": "92d141125e815f882b5340e614b8d2bd2054d634ffe525afee65343c3c1a5fdc",
+    "head_sha": "68bff27109f2093dd1190c323a3f274f2ee23084",
+    "baseline_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+    "baseline": "verified",
+    "verification": "violated",
+    "counterexample": {
+      "amount": "1",
+      "balance": "1"
+    },
+    "replay": {
+      "actual": "1",
+      "status": "confirmed",
+      "expected": "1"
+    },
+    "regression": "regression",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "provider": "openai",
+    "ai_review": {
+      "status": "complete",
+      "cost_usd": 0.0001476,
+      "findings": [
+        {
+          "line": 2,
+          "path": "demo/remaining.ts",
+          "actual": "Returns 5n because amount < balance is false",
+          "trigger": "balance=5n, amount=5n (both within approved parameter ranges and requires)",
+          "category": "contract_violation",
+          "expected": "remaining(5n, 5n) returns 0n, as required by balance - amount",
+          "severity": "high",
+          "explanation": "The changed conditional returns balance when amount equals balance, violating the approved ensures equality. The approved precondition permits this boundary case.",
+          "evidence_ids": ["src-906a5399bd070ac4"]
+        }
+      ],
+      "model_id": "gpt-6-luna",
+      "omissions": [],
+      "duration_ms": 2837,
+      "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+      "input_tokens": 781,
+      "output_tokens": 139
+    },
+    "explanation": {
+      "text": "Verification for `remaining` at revision `68bff27109f2093dd1190c323a3f274f2ee23084` is marked violated. Under the recorded assumptions, the counterexample is `balance = 1`, `amount = 1`. The replay is marked confirmed, with expected and actual both `1`; this conflicts with the reported violation, so the saved result is internally inconsistent and does not establish a valid counterexample.",
+      "status": "complete",
+      "cost_usd": 0.0000887,
+      "duration_ms": 2397,
+      "input_tokens": 367,
+      "output_tokens": 104
+    },
+    "estimated_cost_usd": 0.0002363,
+    "publication": {
+      "status": "published",
+      "comment_id": 6851133726,
+      "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+      "summary_count": 1,
+      "body_sha256": "8b81d45f400220b51a28ba5261e4ca66e7a8fb3edb47a338a79af61b95a2788a"
+    },
+    "budget": {
+      "reservations": 4,
+      "reserved_usd": 0.0050029
+    }
+  },
+  "corrected_bug": {
+    "stage": "bug",
+    "observed_at": "2026-11-13T11:35:25.409Z",
+    "review_id": "a09d15e217e58957175e33b7b8a7bbb568f6a4165e0ec74368a0f2fe1e2f3e1f",
+    "head_sha": "8f36dc0372487a7576883ff98e2d2999d7f7ef8e",
+    "baseline_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+    "baseline": "verified",
+    "verification": "violated",
+    "counterexample": {
+      "amount": "1",
+      "balance": "1"
+    },
+    "replay": {
+      "actual": "1",
+      "status": "confirmed",
+      "expected": "1"
+    },
+    "regression": "regression",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "provider": "openai",
+    "ai_review": {
+      "status": "complete",
+      "cost_usd": 0.0001474,
+      "findings": [
+        {
+          "line": 2,
+          "path": "demo/remaining.ts",
+          "actual": "The strict comparison is false, so the function returns balance, 5n.",
+          "trigger": "Call remaining with balance = 5n and amount = 5n; both inputs satisfy the approved preconditions.",
+          "category": "contract_violation",
+          "expected": "Return balance - amount, which is 0n.",
+          "severity": "high",
+          "explanation": "The changed conditional returns the original balance when amount equals balance, violating the approved ensures clause that the result equals balance minus amount.",
+          "evidence_ids": ["src-906a5399bd070ac4"]
+        }
+      ],
+      "model_id": "gpt-6-luna",
+      "omissions": [],
+      "duration_ms": 2773,
+      "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+      "input_tokens": 784,
+      "output_tokens": 138
+    },
+    "explanation": {
+      "text": "Verification status: violated for `remaining` in `demo/remaining.ts` at revision `8f36dc0372487a7576883ff98e2d2999d7f7ef8e`. Under the stated assumptions, the counterexample `balance = 1`, `amount = 1` satisfies the assumptions but fails the postcondition `result = balance - amount`. Replay was confirmed: translated and source outputs both equal `1`, confirming the source execution agrees with the translation for this case. Since the source postcondition is false, this establishes a violation for this scoped counterexample.",
+      "status": "complete",
+      "cost_usd": 0.0001115,
+      "duration_ms": 2612,
+      "input_tokens": 450,
+      "output_tokens": 133
+    },
+    "estimated_cost_usd": 0.0002589,
+    "publication": {
+      "status": "published",
+      "comment_id": 6851133726,
+      "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+      "summary_count": 1,
+      "body_sha256": "22e41202cdc12c4a4ebe4c4c43a0f2272c23ff577d23fd564455e93fd17ac005"
+    },
+    "budget": {
+      "reservations": 6,
+      "reserved_usd": 0.0075694
+    }
+  },
+  "restored_fix": {
+    "stage": "fixed",
+    "observed_at": "2026-11-13T11:36:30.254Z",
+    "review_id": "f433114efee409628f092ded9b9aeccb26681d140466d6a5fa624e1aa1627d63",
+    "head_sha": "9f2f7e2bb1aa8718f184f06a792a8af8f7fd2b44",
+    "baseline_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+    "baseline": "verified",
+    "verification": "verified",
+    "replay": {
+      "status": "not_needed"
+    },
+    "regression": "holds_within_scope",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "provider": "openai",
+    "ai_review": {
+      "status": "complete",
+      "cost_usd": 0.0000795,
+      "findings": [],
+      "model_id": "gpt-6-luna",
+      "omissions": [],
+      "duration_ms": 2143,
+      "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+      "input_tokens": 715,
+      "output_tokens": 16
+    },
+    "explanation": {
+      "text": "The saved verification status is **verified** for `remaining` at revision `9f2f7e2bb1aa8718f184f06a792a8af8f7fd2b44`. Under the stated assumptions—`balance` is between 0 and 1,000,000, and `amount` is between 0 and `balance`—the result equals `balance - amount`. Replay was not needed.",
+      "status": "complete",
+      "cost_usd": 0.0000909,
+      "duration_ms": 2144,
+      "input_tokens": 404,
+      "output_tokens": 101
+    },
+    "estimated_cost_usd": 0.0001704,
+    "publication": {
+      "status": "published",
+      "comment_id": 6851133726,
+      "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+      "summary_count": 1,
+      "body_sha256": "afca7a52b5c6a47940581f425b8d6981a7a19a712dd000b649e993b0c16f3962"
+    },
+    "budget": {
+      "reservations": 8,
+      "reserved_usd": 0.0100839
+    }
+  },
+  "checks": {
+    "ai_caught_boundary_bug": true,
+    "bug_source_replay_confirmed": true,
+    "corrected_explanation_consistent": true,
+    "approved_contract_unchanged": true,
+    "same_comment_id": true,
+    "one_summary_comment": true,
+    "fix_restored_exactly": true,
+    "bug_reviews_historical": true,
+    "dashboard_current": true,
+    "tests_passed": 39
+  },
+  "cumulative_openai_usage": {
+    "reviews": 4,
+    "model_calls": 8,
+    "estimated_cost_usd": 0.0008289,
+    "input_tokens": 4549,
+    "output_tokens": 748,
+    "reserved_usd": 0.0100839,
+    "reservations": 8,
+    "session_cap_usd": 0.5,
+    "per_review_cap_usd": 0.05,
+    "user_ceiling_usd": 3,
+    "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "cost_note": "Usage-based standard-rate estimate, not account invoice reconciliation"
+  },
+  "limitations": [
+    "Controlled demonstration with a contract and PR title that identify the boundary regression; not a blinded accuracy benchmark.",
+    "Local engine and operator-signed deliveries; GitHub webhook transport and hosted Sites not exercised."
+  ]
+}

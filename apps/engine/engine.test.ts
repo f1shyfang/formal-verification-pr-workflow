@@ -300,3 +300,15 @@ test("publication keeps solver status authoritative and escapes untrusted model 
   assert.equal(body.includes("\\n"), false);
   assert.match(body, /Approved property/);
 });
+
+test("confirmed violation renders translation agreement separately from property failure", () => {
+  const b = completeBundle();
+  b.verification.status = "violated";
+  b.verification.counterexample = { balance: "1", amount: "1" };
+  b.verification.replay = { status: "confirmed", expected: "1", actual: "1" };
+  const body = renderPublication(b);
+  assert.match(body, /translated output `1`/);
+  assert.match(body, /source replay output `1`/);
+  assert.match(body, /approved postcondition is false/);
+  assert.equal(body.includes("expected `1`"), false);
+});

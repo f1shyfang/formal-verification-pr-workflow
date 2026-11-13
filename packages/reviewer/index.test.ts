@@ -266,3 +266,52 @@ test("OpenAI mode routes only to its fixed official endpoint and omits temperatu
   assert.equal(seen.body.max_completion_tokens, 3000);
   assert.equal(seen.body.response_format.json_schema.strict, true);
 });
+
+test("explainer distinguishes matching replay outputs from a violated postcondition", async () => {
+  const { explainVerification } = await import("./index.js");
+  let sent: any;
+  const c: any = cfg(
+    JSON.stringify({
+      text: "The source and translation both return 1, while the approved postcondition is false.",
+    }),
+  );
+  const transport = c.fetch;
+  c.fetch = async (url: any, init: any) => {
+    sent = JSON.parse(init.body);
+    return transport(url, init);
+  };
+  const v = {
+    schema_version: "1",
+    source_hash: "fixture",
+    source_sha: "a".repeat(40),
+    contract_hash: "fixture-contract",
+    translator_version: "fixture-v1",
+    solver_version: "fixture-z3",
+    solver_result: "sat",
+    status: "violated",
+    path: "a.ts",
+    function: "remaining",
+    assumptions: {},
+    property: { op: "bool", value: false },
+    counterexample: { balance: "1", amount: "1" },
+    replay: { status: "confirmed", expected: "1", actual: "1" },
+    duration_ms: 1,
+  } as VerificationResult;
+  const e = await explainVerification(snap, v, c);
+  assert.equal(e.status, "complete");
+  const evidence = JSON.parse(sent.messages[1].content);
+  assert.deepEqual(evidence.replay, {
+    status: "confirmed",
+    translated_output: "1",
+    source_output: "1",
+  });
+  assert.deepEqual(evidence.counterexample_validation, {
+    assumptions_hold: true,
+    encoded_postcondition_holds: false,
+    source_postcondition_holds: false,
+  });
+  assert.match(
+    sent.messages[0].content,
+    /NOT that the approved postcondition holds/,
+  );
+});
