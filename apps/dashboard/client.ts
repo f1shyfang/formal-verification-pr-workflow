@@ -32,6 +32,7 @@ const state = {
   mobileList: false,
   split: true,
   compare: '',
+  solverDifferencesOnly: false,
   queue: false,
   search: '',
   filter: 'All',
@@ -610,8 +611,16 @@ function solverComparison(parent, before, after, left, right) {
   const changed = rows.filter(r => r.changed);
   const s = section(parent, 'Solver evidence · side by side');
   s.id = 'solver-comparison';
+  const filter = el('label', undefined, 'solver-differences-toggle');
+  const checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = state.solverDifferencesOnly;
+  checkbox.setAttribute('aria-controls', 'solver-evidence-table');
+  filter.append(checkbox, el('span', 'Differences only'));
+  const count = el('span', undefined, 'muted'); count.setAttribute('role', 'status');
+  filter.append(count); s.append(filter);
+
   s.append(el('p', changed.length ? 'Changed fields: ' + changed.map(r => r.key).join(', ') + '. Highlighted below.' : 'All recorded solver evidence is identical.', 'notice-inline'));
   const t = table(s, ['Recorded field', left, right], []);
+  t.id = 'solver-evidence-table';
   const body = t.querySelector('tbody');
   for (const row of rows) {
     const tr = el('tr', undefined, row.changed ? 'evidence-changed' : '');
@@ -621,6 +630,13 @@ function solverComparison(parent, before, after, left, right) {
     }
     body.append(tr);
   }
+  const applyFilter = () => {
+    for (const row of body.children) row.hidden = state.solverDifferencesOnly && !row.classList.contains('evidence-changed');
+    count.textContent = ' · ' + (state.solverDifferencesOnly ? changed.length : rows.length) + ' of ' + rows.length + ' fields shown';
+    t.hidden = state.solverDifferencesOnly && changed.length === 0;
+  };
+  checkbox.onchange = () => { state.solverDifferencesOnly = checkbox.checked; applyFilter(); };
+  applyFilter();
 }
 function compareReviews(page, before, data) {
   if (!data?.bundle) {

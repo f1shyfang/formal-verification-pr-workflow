@@ -1,0 +1,12 @@
+{
+  "confirmed_at": "2026-11-13",
+  "source": "Explicit user message",
+  "primary": "findings",
+  "secondary": "comparison",
+  "secondary_location": "Changes tab",
+  "unselected": [
+    "brief"
+  ],
+  "brief": "docs/design/reviewer-workflow.md",
+  "implementation_requested": false
+}

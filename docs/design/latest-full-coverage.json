@@ -1,0 +1,55 @@
+[
+  {
+    "id": "c5002dab99dca570bcb95dcd2a631bc628a5361db35c903eaba1845721148119",
+    "http": 200,
+    "head": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+    "solver": "verified",
+    "ai": {
+      "status": "complete",
+      "cost_usd": 0.005151199999999999,
+      "coverage": {
+        "files": 9,
+        "batches": 17,
+        "changed_lines": 1055,
+        "completed_batches": 17
+      },
+      "findings": [],
+      "model_id": "gpt-6-luna",
+      "omissions": [],
+      "duration_ms": 18996,
+      "prompt_hash": "112e7c801a6246bbe81118e60350d5e57af3c1be326fac360397f91aa59bae4c",
+      "input_tokens": 50152,
+      "output_tokens": 272
+    },
+    "images": []
+  },
+  {
+    "id": "648a9fad318fc58f68c3a0bbc82bb48e131f6e981cb1bd5641a0ebf2116fb479",
+    "http": 200,
+    "head": "9ed51fd6b62dbeef436777c385c665e2b89ceae4",
+    "solver": "verified",
+    "ai": {
+      "status": "complete",
+      "cost_usd": 0.057218799999999986,
+      "coverage": {
+        "files": 21,
+        "batches": 151,
+        "changed_lines": 7382,
+        "completed_batches": 151
+      },
+      "findings": [],
+      "model_id": "gpt-6-luna",
+      "omissions": [],
+      "duration_ms": 28300,
+      "prompt_hash": "db97b7eaffeefd1ef2a10260ba9915b1a20f47b746cda011eaeba096d66de4e3",
+      "input_tokens": 560108,
+      "output_tokens": 2416
+    },
+    "images": [
+      {
+        "path": "docs/wallet/preview.png",
+        "type": "image/jpeg"
+      }
+    ]
+  }
+]
