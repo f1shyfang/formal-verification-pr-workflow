@@ -38,3 +38,15 @@ For the next presentation, run `npm run wallet:reset` again. Every reset gets a 
 Credentials are discovered from `.env.runtime` in this checkout or another worktree of this repository. Set `WALLET_RUNTIME_FILE=/absolute/private/path/.env.runtime` to choose explicitly. The engine URL must be loopback. Tokens never reach browser code, Git commits, or terminal output.
 
 Run state and captured results live under ignored `artifacts/wallet-live/runs/<id>/`; `active.json` selects the displayed run. Each PR branch is built from the pushed demo base, using a separate worktree. Therefore a reset does not check out another branch in your working directory or overwrite your work. Push changes to the demo base before expecting them in newly created PRs.
+
+## Validated rehearsal
+
+[PR #4](https://github.com/f1shyfang/formal-verification-pr-workflow/pull/4) exercised these commands end to end:
+
+- Bug `dd46127ae1211edf64ed1a9fa9037cac743e712d`: violated, source replay confirmed, advisory published.
+- Fix `ef6308ae91763ec959d24d9168ff351d5dd776c9`: verified, advisory published, identical contract hash.
+- AI review completed for both revisions. The session PR contains only the calculation change and a small presentation note.
+- Interrupting the presenter after pushing the fix and resuming with `wallet:watch` completed without another commit. Repeating `wallet:fix` after success did not push again. A simultaneous reset was rejected by the operation lock.
+- Five focused tests and TypeScript checking passed. The browser showed pending status, automatic transition to the new revision, the final verified result, and a mobile layout without page overflow.
+
+The active run’s raw results remain under `artifacts/wallet-live/runs/20261113-131700981-b6407a/`. Earlier sessions remain in their own run directories. The original zero-diff rehearsal is preserved as PR #3; the retained session note addresses that presentation edge case.
