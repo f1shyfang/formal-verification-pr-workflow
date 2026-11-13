@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 import ts from "typescript";
+import { readActive, runDirectory } from "../../scripts/wallet-live-lib.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 const git = (args) =>
@@ -52,6 +53,55 @@ function revisions() {
     });
   return result;
 }
+function liveData() {
+  const run = readActive(root);
+  if (!run) return { run: null, revisions: [] };
+  const items = [];
+  for (const phase of ["bug", "fix"]) {
+    const sha = run[`${phase}_sha`];
+    if (!sha) continue;
+    if (!/^[a-f0-9]{40}$/.test(sha)) throw Error("Invalid live revision");
+    const source = execFileSync("git", ["show", `${sha}:demo/remaining.ts`], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    const file = resolve(runDirectory(root, run.id), `${phase}.json`);
+    const saved = existsSync(file)
+      ? JSON.parse(readFileSync(file, "utf8"))
+      : null;
+    const artifact = saved?.bundle.snapshot.sources.find(
+      (s) => s.path === "demo/remaining.ts",
+    );
+    if (
+      saved &&
+      (saved.bundle.snapshot.identity.head_sha !== sha ||
+        artifact?.hash !== sha256(source) ||
+        artifact.content !== source)
+    )
+      throw Error("Live evidence/source mismatch");
+    items.push({
+      phase,
+      sha,
+      source,
+      bundle: saved?.bundle ?? null,
+      observed_at: saved?.observed_at,
+      publication: saved?.publication ?? "Not captured",
+      pr_url: run.pr_url,
+      review_id: saved?.review_id,
+      module_path: `/live-source/${sha}.mjs`,
+    });
+  }
+  return {
+    run: {
+      id: run.id,
+      phase: run.phase,
+      message: run.message,
+      pr_url: run.pr_url,
+      last_checked_at: run.last_checked_at,
+    },
+    revisions: items,
+  };
+}
 export function createWalletServer() {
   return createServer((req, res) => {
     const send = (status, type, body) => {
@@ -81,6 +131,26 @@ export function createWalletServer() {
         );
       if (path === "/api/revisions")
         return send(200, "application/json", JSON.stringify(revisions()));
+      if (path === "/api/live")
+        return send(200, "application/json", JSON.stringify(liveData()));
+      const liveMatch = /^\/live-source\/([a-f0-9]{40})\.mjs$/.exec(path);
+      if (liveMatch) {
+        const revision = liveData().revisions.find(
+          (r) => r.sha === liveMatch[1],
+        );
+        if (!revision)
+          return send(404, "text/plain", "Revision not in the active run");
+        return send(
+          200,
+          "text/javascript",
+          ts.transpileModule(revision.source, {
+            compilerOptions: {
+              target: ts.ScriptTarget.ES2022,
+              module: ts.ModuleKind.ES2022,
+            },
+          }).outputText,
+        );
+      }
       const match = /^\/revision\/(bug|fix|working)\.mjs$/.exec(path);
       if (match) {
         const revision = revisions().find((r) => r.phase === match[1]);

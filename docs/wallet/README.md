@@ -1,5 +1,7 @@
 # Pocket wallet: real PR walkthrough
 
+For repeatable live presentations, use [the reset/fix commands](LIVE.md): `npm run wallet:reset`, then `npm run wallet:fix`. Each reset opens a fresh PR and preserves prior runs.
+
 This runnable wallet uses `demo/remaining.ts` for purchases. Amounts are whole bigint cents. The demo PR intentionally introduces an extra `1n` deduction, then restores exact subtraction in a separate commit. The unchanged trusted `config/demo-contract.json` requires `result = balance - amount` with `0 ≤ amount ≤ balance ≤ 1,000,000`.
 
 ## Present the workflow

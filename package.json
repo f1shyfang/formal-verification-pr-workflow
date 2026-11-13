@@ -18,7 +18,11 @@
     "test:postgres": "tsx --test apps/engine/*.test.ts tests/*.test.ts",
     "format": "prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json",
     "wallet": "node apps/wallet/server.mjs",
-    "wallet:test": "node --test apps/wallet/wallet.test.mjs"
+    "wallet:test": "node --test apps/wallet/wallet.test.mjs scripts/wallet-live.test.mjs",
+    "wallet:reset": "node scripts/wallet-live.mjs reset",
+    "wallet:fix": "node scripts/wallet-live.mjs fix",
+    "wallet:watch": "node scripts/wallet-live.mjs watch",
+    "wallet:status": "node scripts/wallet-live.mjs status"
   },
   "dependencies": {
     "pg": "8.16.3",

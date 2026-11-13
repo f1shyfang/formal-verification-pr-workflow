@@ -1,0 +1,40 @@
+# Resettable live wallet demo
+
+Keep the existing local verification engine and GitHub webhook running. Use Node 22.23.2 (`nvm use`) and authenticated `gh`. The approved contract and the engine’s model spending limits stay unchanged.
+
+Start the wallet once in a terminal:
+
+```sh
+npm run wallet
+```
+
+Open http://127.0.0.1:4324/?live=1. In a second terminal, inside this checkout:
+
+```sh
+npm run wallet:reset
+```
+
+This creates a new `MichaelF/wallet-live-…` branch and a real PR against `MichaelF/wallet-demo`, pushes the buggy calculation, and watches the engine until the violation has confirmed source replay and the advisory is published. The page updates automatically from the presenter command’s observed state. It shows a pending result before actual evidence arrives. Preview $3 from $10, inspect the finding, and try the actual solver input.
+
+When the audience is ready:
+
+```sh
+npm run wallet:fix
+```
+
+This pushes a separate correction commit to that same PR, opens the new revision in the live view, and watches until it verifies under the identical contract and the advisory publishes. Preview the purchase again.
+
+For the next presentation, run `npm run wallet:reset` again. Every reset gets a fresh PR and independent evidence. Existing PRs, comments, commits, and saved evidence are retained; there are no force pushes, database resets, merges, or automatic PR closures. The original saved demonstration remains at `/`.
+
+## Interruptions and recovery
+
+- `npm run wallet:status` prints the active PR and the next command.
+- `npm run wallet:watch` resumes creation or monitoring after a timeout, network interruption, or Ctrl-C. The fix is never pushed by the watcher unless an interrupted `wallet:fix` had already started that operation.
+- A watcher waits up to 180 seconds, then exits with a resumable message. `WALLET_WAIT_SECONDS` can change that wait. It does not invent a result or silently replace a failed webhook with a local synthetic delivery.
+- If a GitHub delivery failed, inspect/redeliver it in the repository webhook settings, then resume watching. The live page displays the last observed status, not invented progress percentages.
+- Do not edit the internal demo worktree or push to its branch manually. External head changes or a changed contract stop advancement rather than mixing evidence.
+- Keep one presenter command running at a time. The local operation lock prevents simultaneous resets/fixes; a dead-process lock is recovered on the next command.
+
+Credentials are discovered from `.env.runtime` in this checkout or another worktree of this repository. Set `WALLET_RUNTIME_FILE=/absolute/private/path/.env.runtime` to choose explicitly. The engine URL must be loopback. Tokens never reach browser code, Git commits, or terminal output.
+
+Run state and captured results live under ignored `artifacts/wallet-live/runs/<id>/`; `active.json` selects the displayed run. Each PR branch is built from the pushed demo base, using a separate worktree. Therefore a reset does not check out another branch in your working directory or overwrite your work. Push changes to the demo base before expecting them in newly created PRs.

@@ -315,6 +315,7 @@
   </head>
   <body>
     <header>
+      <a href="/?live=1">Live demo</a><a href="/">Saved demonstration</a>
       <span class="brand">Pocket / Pull requests</span
       ><span class="muted">Live wallet calculation · Saved PR evidence</span>
       <a id="prLink" target="_blank" rel="noreferrer" hidden>Open real PR</a>
@@ -331,6 +332,15 @@
         ><span id="revision">Loading reviewed revisions…</span
         ><span>1 function checked</span>
       </div>
+      <section id="livePanel" class="callout" hidden>
+        <h2>Live PR workflow</h2>
+        <p id="liveStatus" role="status"></p>
+        <p id="liveNext"></p>
+        <small
+          >Updates while the presenter command is running. Previous runs stay
+          preserved.</small
+        >
+      </section>
       <p id="loadError" role="alert" hidden></p>
       <div class="actions" aria-label="Reviewed revision">
         <button id="original" aria-pressed="true" disabled>

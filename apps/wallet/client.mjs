@@ -1,5 +1,7 @@
 import { money, purchaseInputs } from "./money.mjs";
 const $ = (id) => document.getElementById(id);
+const live = new URLSearchParams(location.search).has("live");
+let seenRun, seenLatest, evidenceSignature;
 let revisions = [],
   selected,
   calculate,
@@ -176,7 +178,7 @@ async function select(phase) {
   $("purchase").querySelector("button").disabled = true;
   try {
     const next = revisions.find((r) => r.phase === phase);
-    const module = await import(`/revision/${phase}.mjs`);
+    const module = await import(next.module_path ?? `/revision/${phase}.mjs`);
     if (epoch !== selection) return;
     $("loadError").hidden = true;
     selected = next;
@@ -224,14 +226,68 @@ $("copyNote").onclick = async () => {
     $("copyStatus").textContent = " Select and copy the note above.";
   }
 };
-try {
-  const response = await fetch("/api/revisions");
-  if (!response.ok) throw Error();
-  revisions = await response.json();
-  await select(revisions[0].phase);
-} catch {
-  $("loadError").hidden = false;
-  $("loadError").textContent =
-    "Evidence could not be loaded. Check the wallet server and reload.";
-  $("purchase").querySelector("button").disabled = true;
+async function refresh() {
+  try {
+    const response = await fetch(live ? "/api/live" : "/api/revisions");
+    if (!response.ok) throw Error("Evidence service unavailable");
+    const data = await response.json();
+    if (live) {
+      $("livePanel").hidden = false;
+      $("liveStatus").textContent =
+        data.run?.message ??
+        "No active live run. Start a fresh buggy PR from the terminal.";
+      $("liveNext").textContent =
+        !data.run || data.run.phase === "passed"
+          ? "Start again: npm run wallet:reset"
+          : data.run.phase === "bug_confirmed"
+            ? "When ready, push the fix: npm run wallet:fix"
+            : "Keep the presenter command running. Resume after interruption: npm run wallet:watch";
+      $("rawLink").href = "/api/live";
+    }
+    const next = live ? data.revisions : data;
+    if (!next.length) {
+      revisions = [];
+      selected = null;
+      calculate = null;
+      $("reviewStatus").textContent = "No active PR";
+      $("revision").textContent = "Run npm run wallet:reset";
+      $("original").disabled = true;
+      $("fixed").disabled = true;
+      $("purchase").querySelector("button").disabled = true;
+      return;
+    }
+    const latest = next.at(-1).sha;
+    const signature = JSON.stringify(
+      next.map((r) => [r.sha, r.review_id, r.bundle?.verification.status]),
+    );
+    if (signature === evidenceSignature) return;
+    evidenceSignature = signature;
+    revisions = next;
+    const changedRun = live && seenRun !== data.run.id;
+    if (changedRun) {
+      previewed = false;
+      $("receipt").hidden = true;
+      $("balance").textContent = "$10.00";
+    }
+    const phase =
+      live && (changedRun || seenLatest !== latest)
+        ? next.at(-1).phase
+        : (selected?.phase ?? next[0].phase);
+    if (live) {
+      seenRun = data.run.id;
+      seenLatest = latest;
+    }
+    await select(next.some((r) => r.phase === phase) ? phase : next[0].phase);
+  } catch (e) {
+    $("loadError").hidden = false;
+    $("loadError").textContent =
+      "Could not refresh evidence. " +
+      (live
+        ? "Retrying automatically; displayed evidence may be stale."
+        : "Check the wallet server and reload.");
+    if (!selected) $("purchase").querySelector("button").disabled = true;
+  } finally {
+    if (live) setTimeout(refresh, 2000);
+  }
 }
+await refresh();
