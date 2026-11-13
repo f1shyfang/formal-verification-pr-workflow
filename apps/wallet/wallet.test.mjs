@@ -45,3 +45,28 @@ test("wallet serves the exact reviewed source and rejects unknown routes", async
     await new Promise((r) => server.close(r));
   }
 });
+
+test("captured stages preserve the contract and the actual bug-to-fix outcome", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const bug = JSON.parse(
+    await readFile(
+      new URL("../../docs/wallet/evidence/bug.json", import.meta.url),
+    ),
+  );
+  const fix = JSON.parse(
+    await readFile(
+      new URL("../../docs/wallet/evidence/fix.json", import.meta.url),
+    ),
+  );
+  assert.equal(bug.bundle.contract_hash, fix.bundle.contract_hash);
+  assert.deepEqual(bug.bundle.contract, fix.bundle.contract);
+  assert.notEqual(
+    bug.bundle.snapshot.identity.head_sha,
+    fix.bundle.snapshot.identity.head_sha,
+  );
+  assert.equal(bug.bundle.verification.status, "violated");
+  assert.equal(bug.bundle.verification.replay.status, "confirmed");
+  assert.equal(fix.bundle.verification.status, "verified");
+  assert.equal(bug.bundle.baseline.status, "verified");
+  assert.equal(fix.bundle.baseline.status, "verified");
+});

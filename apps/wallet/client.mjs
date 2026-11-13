@@ -75,12 +75,19 @@ function render() {
       : "See the calculation as the customer sees it.";
   $("appCopy").textContent =
     "Preview a $3.00 purchase from a $10.00 wallet. The result below comes from this revision’s actual remaining function. Then inspect the independently recorded verification evidence.";
-  $("codeContext").textContent = b
-    ? `Merge base ${b.snapshot.identity.merge_base_sha.slice(0, 10)} → reviewed ${r.sha.slice(0, 10)}`
-    : "Working source; no saved verification yet.";
+  const previous =
+    r.phase === "fix" ? revisions.find((item) => item.phase === "bug") : null;
+  $("codeContext").textContent = previous
+    ? `Previous reviewed ${previous.sha.slice(0, 10)} → fixed ${r.sha.slice(0, 10)}. Merge-base verification is recorded separately below.`
+    : b
+      ? `Merge base ${b.snapshot.identity.merge_base_sha.slice(0, 10)} → reviewed ${r.sha.slice(0, 10)}`
+      : "Working source; no saved verification yet.";
   $("removed").textContent =
     "- " +
-    (b?.snapshot.baseline_sources?.[0]?.content.trim() ??
+    (previous?.source.trim() ??
+      b?.snapshot.baseline_sources
+        ?.find((s) => s.path === "demo/remaining.ts")
+        ?.content.trim() ??
       "Baseline not recorded");
   $("added").textContent = "+ " + r.source.trim();
   $("findingHeading").textContent = verified
@@ -93,6 +100,7 @@ function render() {
     : confirmed
       ? "The solver found a failing input, and sandboxed execution of the reviewed source confirmed the counterexample."
       : "A local preview is not a proof. No confirmed conclusion is inferred from missing or incomplete evidence.";
+  $("replayInput").hidden = !v?.counterexample;
   $("evidenceColumn").textContent = r.sha.slice(0, 10);
   const rows = [
     ["Solver result", v?.status ?? "Not captured"],
@@ -170,6 +178,7 @@ async function select(phase) {
     const next = revisions.find((r) => r.phase === phase);
     const module = await import(`/revision/${phase}.mjs`);
     if (epoch !== selection) return;
+    $("loadError").hidden = true;
     selected = next;
     calculate = module.remaining;
     render();
@@ -180,6 +189,17 @@ async function select(phase) {
       "Could not load the exact reviewed source. Reload the page to retry.";
   }
 }
+$("replayInput").onclick = () => {
+  const c = selected.bundle.verification.counterexample;
+  const decimal = (n) => {
+    const value = BigInt(n);
+    return `${value / 100n}.${String(value % 100n).padStart(2, "0")}`;
+  };
+  $("starting").value = decimal(c.balance);
+  $("amount").value = decimal(c.amount);
+  show("application");
+  preview();
+};
 $("purchase").onsubmit = (e) => {
   e.preventDefault();
   preview();

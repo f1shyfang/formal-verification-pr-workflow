@@ -5,9 +5,13 @@ This runnable wallet uses `demo/remaining.ts` for purchases. Amounts are whole b
 ## Present the workflow
 
 ```sh
+nvm install
+nvm use
 npm ci
 npm run wallet
 ```
+
+Use Node 22.23.2 from `.nvmrc`, matching the live engine. Node 26 can run the wallet but the inherited macOS verifier sandbox rejects its package metadata reads; use the pinned runtime for verification and tests.
 
 Open http://127.0.0.1:4324. Choose **Original change**, preview $3.00 from $10.00, and observe $6.99. Open **Review the finding** for the actual solver-generated counterexample (which may differ from the friendly $10/$3 example), recorded source replay, baseline, and contract hash. Open **Decide what happens next**, then **Inspect the fixed revision** to rerun the same purchase and see $7.00.
 
@@ -32,3 +36,7 @@ For a new live performance, create a new `MichaelF/` branch and PR, push the bug
 ## Checks
 
 `npm run wallet:test` checks exact money parsing, contract input boundaries, HTTP routes, and execution of saved counterexamples against the reviewed source. `npm run typecheck` checks the repository’s TypeScript. A verified fixed calculation does not constitute approval of the whole application.
+
+## Recorded run
+
+See [RESULTS.md](RESULTS.md) for PR #2, the exact bug/fix commits, confirmed counterexample, same-comment history, webhook recovery, and known AI-context limitations. The **Try the solver’s failing input** control copies the actual saved counterexample into the wallet; it does not invent a demonstration input.

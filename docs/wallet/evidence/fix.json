@@ -1,0 +1,2208 @@
+{
+  "observed_at": "2026-11-13T12:59:29.528Z",
+  "pr_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/2",
+  "review_id": "8588fada34b9316858f63ade911e23bacba0c940d03bbbbd0268f200d2b6bf6d",
+  "publication": "published",
+  "bundle": {
+    "id": "8588fada34b9316858f63ade911e23bacba0c940d03bbbbd0268f200d2b6bf6d",
+    "baseline": {
+      "path": "demo/remaining.ts",
+      "query": "(declare-fun balance () Int)\n(declare-fun amount () Int)\n(assert (>= balance 0))\n(assert (<= balance 1000000))\n(assert (>= amount 0))\n(assert (<= amount 1000000))\n(assert (and (>= balance 0) (<= balance 1000000) (>= amount 0) (<= amount balance)))\n(assert (not (= (- balance amount) (- balance amount))))\n(model-add balance () Int 0)\n(model-add amount () Int 0)\n",
+      "replay": {
+        "status": "not_needed"
+      },
+      "status": "verified",
+      "function": "remaining",
+      "property": {
+        "op": "eq",
+        "args": [
+          {
+            "op": "var",
+            "name": "result"
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "var",
+                "name": "balance"
+              },
+              {
+                "op": "var",
+                "name": "amount"
+              }
+            ]
+          }
+        ]
+      },
+      "query_hash": "c46a93bbd456953e4a65f48addd64b2e6fd09263f310e146a91a71f35d802ea0",
+      "source_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "assumptions": {
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "ge",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "balance"
+                    },
+                    {
+                      "op": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "op": "le",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "balance"
+                    },
+                    {
+                      "op": "int",
+                      "value": "1000000"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "ge",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "amount"
+                    },
+                    {
+                      "op": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "op": "le",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "amount"
+                    },
+                    {
+                      "op": "var",
+                      "name": "balance"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "parameters": [
+          {
+            "max": "1000000",
+            "min": "0",
+            "name": "balance",
+            "sort": "bigint"
+          },
+          {
+            "max": "1000000",
+            "min": "0",
+            "name": "amount",
+            "sort": "bigint"
+          }
+        ]
+      },
+      "duration_ms": 4062,
+      "source_hash": "75592525c0c4d477bc26d6d14aa187af1e6f64ff166f78d372d9f13cd975fd84",
+      "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+      "solver_result": "unsat",
+      "schema_version": "1",
+      "solver_version": "z3-solver 4.15.4",
+      "translator_version": "strict-ts-bigint-1"
+    },
+    "contract": {
+      "path": "demo/remaining.ts",
+      "ensures": {
+        "op": "eq",
+        "args": [
+          {
+            "op": "var",
+            "name": "result"
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "var",
+                "name": "balance"
+              },
+              {
+                "op": "var",
+                "name": "amount"
+              }
+            ]
+          }
+        ]
+      },
+      "approval": {
+        "reference": "CEREBRAS_PR_VERIFICATION_IMPLEMENTATION_PLAN.md section 7; controlled demo obligation",
+        "approved_at": "2026-11-13T00:00:00.000Z",
+        "approved_by": "demo configuration (implementation plan)"
+      },
+      "function": "remaining",
+      "requires": {
+        "op": "and",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "ge",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "balance"
+                  },
+                  {
+                    "op": "int",
+                    "value": "0"
+                  }
+                ]
+              },
+              {
+                "op": "le",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "balance"
+                  },
+                  {
+                    "op": "int",
+                    "value": "1000000"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "ge",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "amount"
+                  },
+                  {
+                    "op": "int",
+                    "value": "0"
+                  }
+                ]
+              },
+              {
+                "op": "le",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "amount"
+                  },
+                  {
+                    "op": "var",
+                    "name": "balance"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "max": "1000000",
+          "min": "0",
+          "name": "balance",
+          "sort": "bigint"
+        },
+        {
+          "max": "1000000",
+          "min": "0",
+          "name": "amount",
+          "sort": "bigint"
+        }
+      ],
+      "return_sort": "bigint",
+      "schema_version": "1"
+    },
+    "snapshot": {
+      "diff": "\n--- apps/wallet/client.mjs\n@@ -0,0 +1,217 @@\n+import { money, purchaseInputs } from \"./money.mjs\";\n+const $ = (id) => document.getElementById(id);\n+let revisions = [],\n+  selected,\n+  calculate,\n+  previewed = false,\n+  selection = 0;\n+function show(name) {\n+  for (const n of [\"application\", \"review\", \"decision\"])\n+    $(n).hidden = n !== name;\n+  document\n+    .querySelectorAll(\"[data-tab]\")\n+    .forEach((b) =>\n+      b.setAttribute(\"aria-pressed\", String(b.dataset.tab === name)),\n+    );\n+}\n+function preview() {\n+  if (!calculate) return;\n+  try {\n+    const [b, a] = purchaseInputs($(\"starting\").value, $(\"amount\").value);\n+    const actual = calculate(b, a);\n+    previewed = true;\n+    $(\"inputError\").hidden = true;\n+    $(\"receipt\").hidden = false;\n+    $(\"balance\").textContent = money(actual);\n+    for (const [id, value] of Object.entries({\n+      receiptStart: b,\n+      receiptAmount: a,\n+      receiptActual: actual,\n+      receiptExpected: b - a,\n+    }))\n+      $(id).textContent = money(value);\n+    $(\"receiptStatus\").textContent =\n+      actual === b - a\n+        ? \"Matches the purchase rule for this input\"\n+        : \"Does not match the purchase rule\";\n+    $(\"receiptStatus\").className =\n+      \"badge \" + (actual === b - a ? \"good\" : \"bad\");\n+  } catch (e) {\n+    $(\"inputError\").hidden = false;\n+    $(\"inputError\").textContent = e.message;\n+    $(\"receipt\").hidden = true;\n+    $(\"balance\").textContent = \"—\";\n+  }\n+}\n+function render() {\n+  const r = selected,\n+    b = r.bundle,\n+    v = b?.verification;\n+  const verified = v?.status === \"verified\",\n+    confirmed = v?.status === \"violated\" && v.replay.status === \"confirmed\";\n+  const label = verified\n+    ? \"Verified within scope\"\n+    : confirmed\n+      ? \"Violation confirmed\"\n+      : v\n+        ? `${v.status} · replay ${v.replay.status}`\n+        : \"Verification not yet captured\";\n+  const tone = verified ? \"good\" : confirmed ? \"bad\" : \"neutral\";\n+  $(\"revision\").textContent =\n+    `Reviewing ${r.sha.slice(0, 10)} · ${r.phase === \"bug\" ? \"original change\" : r.phase === \"fix\" ? \"fixed revision\" : \"working source (unverified)\"}`;\n+  for (const id of [\"reviewStatus\", \"findingStatus\"]) {\n+    $(id).textContent = label;\n+    $(id).className = `badge ${tone}`;\n+  }\n+  $(\"original\").disabled = !revisions.some((r) => r.phase === \"bug\");\n+  $(\"fixed\").disabled = !revisions.some((r) => r.phase === \"fix\");\n+  $(\"original\").setAttribute(\"aria-pressed\", String(r.phase === \"bug\"));\n+  $(\"fixed\").setAttribute(\"aria-pressed\", String(r.phase === \"fix\"));\n+  $(\"prLink\").hidden = !r.pr_url;\n+  if (r.pr_url) $(\"prLink\").href = r.pr_url;\n+  $(\"appHeading\").textContent =\n+    r.phase === \"fix\"\n+      ? \"Try the same purchase after the fix.\"\n+      : \"See the calculation as the customer sees it.\";\n+  $(\"appCopy\").textContent =\n+    \"Preview a $3.00 purchase from a $10.00 wallet. The result below comes from this revision’s actual remaining function. Then inspect the independently recorded verification evidence.\";\n+  $(\"codeContext\").textContent = b\n+    ? `Merge base ${b.snapshot.identity.merge_base_sha.slice(0, 10)} → reviewed ${r.sha.slice(0, 10)}`\n+    : \"Working source; no saved verification yet.\";\n+  $(\"removed\").textContent =\n+    \"- \" +\n+    (b?.snapshot.baseline_sources?.[0]?.content.trim() ??\n+      \"Baseline not recorded\");\n+  $(\"added\").textContent = \"+ \" + r.source.trim();\n+  $(\"findingHeading\").textContent = verified\n+    ? \"The approved balance rule holds.\"\n+    : confirmed\n+      ? \"The source violates the approved balance rule.\"\n+      : \"Read the recorded outcome before deciding.\";\n+  $(\"findingCopy\").textContent = verified\n+    ? \"The solver found no violating input within the approved assumptions. This establishes the scoped property, not whole-application safety.\"\n+    : confirmed\n+      ? \"The solver found a failing input, and sandboxed execution of the reviewed source confirmed the counterexample.\"\n+      : \"A local preview is not a proof. No confirmed conclusion is inferred from missing or incomplete evidence.\";\n+  $(\"evidenceColumn\").textContent = r.sha.slice(0, 10);\n+  const rows = [\n+    [\"Solver result\", v?.status ?? \"Not captured\"],\n+    [\"Source replay\", v?.replay.status ?? \"Not captured\"],\n+  ];\n+  if (v?.counterexample) {\n+    const c = v.counterexample;\n+    rows.push([\n+      \"Solver-generated input\",\n+      `balance = ${c.balance}n; amount = ${c.amount}n`,\n+    ]);\n+    rows.push([\n+      \"Required by equality property\",\n+      `${BigInt(c.balance) - BigInt(c.amount)}n (${money(BigInt(c.balance) - BigInt(c.amount))})`,\n+    ]);\n+    rows.push([\n+      \"Recorded source output\",\n+      v.replay.actual === undefined\n+        ? \"Not recorded\"\n+        : `${v.replay.actual}n (${money(BigInt(v.replay.actual))})`,\n+    ]);\n+  }\n+  rows.push(\n+    [\"Merge-base verification\", b?.baseline.status ?? \"Not captured\"],\n+    [\"AI review\", b?.ai_review.status ?? \"Not captured\"],\n+    [\"GitHub summary\", r.publication ?? \"Not captured\"],\n+    [\n+      \"Captured at\",\n+      r.observed_at ? new Date(r.observed_at).toLocaleString() : \"Not captured\",\n+    ],\n+    [\"Contract hash\", b?.contract_hash ?? \"Not captured\"],\n+  );\n+  $(\"evidence\").replaceChildren();\n+  for (const [k, value] of rows) {\n+    const tr = document.createElement(\"tr\");\n+    for (const text of [k, value]) {\n+      const td = document.createElement(\"td\");\n+      td.textContent = text;\n+      td.style.overflowWrap = \"anywhere\";\n+      tr.append(td);\n+    }\n+    $(\"evidence\").append(tr);\n+  }\n+  $(\"attribution\").textContent =\n+    \"Recorded attribution: \" +\n+    (b?.regression ?? \"unavailable\") +\n+    \". Historical results stay attached to their original commits.\";\n+  $(\"decisionHeading\").textContent = confirmed\n+    ? \"Request a fix with a reproducible example.\"\n+    : verified\n+      ? \"Continue the human review.\"\n+      : \"Inspect the incomplete evidence.\";\n+  $(\"decisionCopy\").textContent = verified\n+    ? \"The scoped calculation passes. Review input validation, UI behavior, and persistence before making the final PR decision.\"\n+    : \"The review note identifies the checked revision and actual solver outcome. The fix must receive its own review result.\";\n+  $(\"reviewNote\").textContent = confirmed\n+    ? `At ${r.sha}, remaining(${v.counterexample.balance}n, ${v.counterexample.amount}n) returns ${v.replay.actual}n; the approved equality requires ${BigInt(v.counterexample.balance) - BigInt(v.counterexample.amount)}n. Source replay is confirmed. Please remove the extra 1n deduction.`\n+    : `At ${r.sha}, the recorded solver outcome is ${v?.status ?? \"not captured\"}. ${verified ? \"The approved subtraction rule holds within scope; the rest of the application still requires human review.\" : \"Do not infer success from an incomplete check.\"}`;\n+  $(\"nextRevision\").hidden =\n+    r.phase === \"fix\" || !revisions.some((r) => r.phase === \"fix\");\n+  $(\"history\").replaceChildren();\n+  for (const rev of revisions) {\n+    const li = document.createElement(\"li\");\n+    li.textContent = `${rev.sha.slice(0, 10)} · ${rev.phase} · ${rev.bundle?.verification.status ?? \"Not captured\"}`;\n+    $(\"history\").append(li);\n+  }\n+  $(\"copyStatus\").textContent = \"\";\n+  if (previewed) preview();\n+}\n+async function select(phase) {\n+  const epoch = ++selection;\n+  calculate = null;\n+  $(\"purchase\").querySelector(\"button\").disabled = true;\n+  try {\n+    const next = revisions.find((r) => r.phase === phase);\n+    const module = await import(`/revision/${phase}.mjs`);\n+    if (epoch !== selection) return;\n+    selected = next;\n+    calculate = module.remaining;\n+    render();\n+    $(\"purchase\").querySelector(\"button\").disabled = false;\n+  } catch {\n+    $(\"loadError\").hidden = false;\n+    $(\"loadError\").textContent =\n+      \"Could not load the exact reviewed source. Reload the page to retry.\";\n+  }\n+}\n+$(\"purchase\").onsubmit = (e) => {\n+  e.preventDefault();\n+  preview();\n+};\n+$(\"original\").onclick = () => select(\"bug\");\n+$(\"fixed\").onclick = () => select(\"fix\");\n+document\n+  .querySelectorAll(\"[data-tab]\")\n+  .forEach((b) => (b.onclick = () => show(b.dataset.tab)));\n+$(\"showFinding\").onclick = () => show(\"review\");\n+$(\"showDecision\").onclick = () => show(\"decision\");\n+$(\"nextRevision\").onclick = async () => {\n+  await select(\"fix\");\n+  show(\"application\");\n+  preview();\n+};\n+$(\"copyNote\").onclick = async () => {\n+  try {\n+    await navigator.clipboard.writeText($(\"reviewNote\").textContent);\n+    $(\"copyStatus\").textContent = \" Copied\";\n+  } catch {\n+    $(\"copyStatus\").textContent = \" Select and copy the note above.\";\n+  }\n+};\n+try {\n+  const response = await fetch(\"/api/revisions\");\n+  if (!response.ok) throw Error();\n+  revisions = await response.json();\n+  await select(revisions[0].phase);\n+} catch {\n+  $(\"loadError\").hidden = false;\n+  $(\"loadError\").textContent =\n+    \"Evidence could not be loaded. Check the wallet server and reload.\";\n+  $(\"purchase\").querySelector(\"button\").disabled = true;\n+}\n--- apps/wallet/index.html\n@@ -0,0 +1,515 @@\n+<!doctype html>\n+<html lang=\"en\">\n+  <head>\n+    <meta charset=\"utf-8\" />\n+    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n+    <title>Pocket · Review a wallet change</title>\n+    <style>\n+      :root {\n+        font:\n+          15px/1.6 system-ui,\n+          sans-serif;\n+        color: #302e29;\n+        background: #f7f4eb;\n+        --line: #d8d2c4;\n+        --accent: #3c6660;\n+      }\n+      * {\n+        box-sizing: border-box;\n+        scrollbar-color: #898276 #f7f4eb;\n+      }\n+      body {\n+        margin: 0;\n+      }\n+      button,\n+      input {\n+        font: inherit;\n+        color: inherit;\n+      }\n+      button {\n+        border: 1px solid #898276;\n+        background: #fffdf7;\n+        border-radius: 5px;\n+        padding: 9px 14px;\n+        cursor: pointer;\n+      }\n+      button:hover {\n+        background: #eee9dd;\n+      }\n+      button:disabled {\n+        opacity: 0.5;\n+        cursor: default;\n+      }\n+      button[aria-pressed=\"true\"],\n+      .primary {\n+        background: #3c6660;\n+        color: white;\n+        border-color: #3c6660;\n+      }\n+      button:focus-visible,\n+      input:focus-visible,\n+      summary:focus-visible,\n+      a:focus-visible {\n+        outline: 2px solid var(--accent);\n+        outline-offset: 4px;\n+      }\n+      input {\n+        width: 100%;\n+        border: 1px solid #898276;\n+        background: #fffdf7;\n+        border-radius: 5px;\n+        padding: 10px;\n+        caret-color: var(--accent);\n+      }\n+      ::selection {\n+        background: #d7e5dc;\n+      }\n+      a,\n+      summary {\n+        color: var(--accent);\n+        text-underline-offset: 3px;\n+      }\n+      header {\n+        border-bottom: 1px solid var(--line);\n+        padding: 16px 28px;\n+        display: flex;\n+        justify-content: space-between;\n+        gap: 16px;\n+        flex-wrap: wrap;\n+      }\n+      .brand {\n+        font-weight: 700;\n+      }\n+      main {\n+        max-width: 1320px;\n+        padding: 28px;\n+        margin: auto;\n+      }\n+      h1 {\n+        font-size: 30px;\n+        line-height: 1.25;\n+        letter-spacing: -0.025em;\n+        margin: 0 0 10px;\n+      }\n+      h2 {\n+        font-size: 21px;\n+        line-height: 1.35;\n+        margin: 0 0 12px;\n+      }\n+      h3 {\n+        font-size: 15px;\n+        margin: 20px 0 8px;\n+      }\n+      p {\n+        max-width: 70ch;\n+        margin: 8px 0 16px;\n+      }\n+      .muted,\n+      small {\n+        color: #6b665c;\n+      }\n+      .meta,\n+      .actions,\n+      .tabs {\n+        display: flex;\n+        gap: 12px;\n+        align-items: center;\n+        flex-wrap: wrap;\n+      }\n+      .meta {\n+        font-size: 13px;\n+        margin: 16px 0;\n+      }\n+      .tabs {\n+        border-block: 1px solid var(--line);\n+        padding: 14px 0;\n+        margin: 24px 0;\n+      }\n+      .tabs button {\n+        background: transparent;\n+        border-color: transparent;\n+        color: #6b665c;\n+      }\n+      .tabs button[aria-pressed=\"true\"] {\n+        border-color: var(--accent);\n+        color: #274c46;\n+        background: #e3ece4;\n+      }\n+      .workspace {\n+        display: grid;\n+        grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);\n+        gap: 32px;\n+      }\n+      .wallet {\n+        border: 1px solid var(--line);\n+        background: #fffdf7;\n+        padding: 24px;\n+        border-radius: 6px;\n+      }\n+      .wallet-title {\n+        display: flex;\n+        justify-content: space-between;\n+        align-items: center;\n+        padding-bottom: 14px;\n+        border-bottom: 1px solid var(--line);\n+      }\n+      .balance {\n+        font-size: 40px;\n+        line-height: 1.3;\n+        margin: 10px 0 24px;\n+        font-variant-numeric: tabular-nums;\n+      }\n+      .field {\n+        display: block;\n+        margin: 14px 0;\n+      }\n+      .field span {\n+        display: block;\n+        font-size: 13px;\n+        margin-bottom: 6px;\n+      }\n+      .receipt {\n+        margin-top: 20px;\n+        padding-top: 16px;\n+        border-top: 1px solid var(--line);\n+      }\n+      dl {\n+        display: grid;\n+        grid-template-columns: 1fr 1fr;\n+        gap: 10px;\n+        margin: 14px 0;\n+      }\n+      dd {\n+        margin: 0;\n+        text-align: right;\n+        font-variant-numeric: tabular-nums;\n+      }\n+      dt {\n+        color: #6b665c;\n+      }\n+      .badge {\n+        display: inline-block;\n+        font-size: 13px;\n+        padding: 4px 8px;\n+        border-radius: 5px;\n+        border: 1px solid;\n+      }\n+      .bad {\n+        color: #943f3a;\n+        background: #f7e6e0;\n+      }\n+      .good {\n+        color: #356345;\n+        background: #e6efdf;\n+      }\n+      .neutral {\n+        color: #3c6660;\n+        background: #e7eee6;\n+      }\n+      .explanation {\n+        border-top: 1px solid var(--line);\n+        padding-top: 22px;\n+        margin-top: 22px;\n+      }\n+      .code {\n+        background: #f1eee4;\n+        border: 1px solid var(--line);\n+        padding: 16px;\n+        overflow: auto;\n+        font:\n+          13px/1.8 ui-monospace,\n+          monospace;\n+        white-space: pre;\n+      }\n+      .removed {\n+        display: block;\n+        background: #f3e3de;\n+      }\n+      .added {\n+        display: block;\n+        background: #e4efdf;\n+      }\n+      table {\n+        border-collapse: collapse;\n+        width: 100%;\n+        margin: 18px 0;\n+        font-size: 14px;\n+      }\n+      th,\n+      td {\n+        padding: 12px;\n+        text-align: left;\n+        border-bottom: 1px solid var(--line);\n+        vertical-align: top;\n+      }\n+      th {\n+        font-weight: 600;\n+        background: #f1eee4;\n+      }\n+      .table-wrap {\n+        overflow: auto;\n+      }\n+      .callout {\n+        background: #fffdf7;\n+        border: 1px solid var(--line);\n+        padding: 20px;\n+        margin: 18px 0;\n+      }\n+      ol {\n+        padding-left: 22px;\n+      }\n+      li {\n+        margin-bottom: 12px;\n+      }\n+      details {\n+        padding: 16px 0;\n+        border-top: 1px solid var(--line);\n+        margin-top: 20px;\n+      }\n+      summary {\n+        cursor: pointer;\n+      }\n+      footer {\n+        font-size: 13px;\n+        color: #6b665c;\n+        border-top: 1px solid var(--line);\n+        padding-top: 20px;\n+        margin-top: 30px;\n+      }\n+      [hidden] {\n+        display: none !important;\n+      }\n+      @media (max-width: 800px) {\n+        header,\n+        main {\n+          padding: 18px;\n+        }\n+        .workspace {\n+          grid-template-columns: 1fr;\n+          gap: 24px;\n+        }\n+        h1 {\n+          font-size: 25px;\n+        }\n+        .wallet {\n+          padding: 20px;\n+        }\n+        .tabs {\n+          gap: 4px;\n+        }\n+        .tabs button {\n+          padding: 9px;\n+        }\n+        .balance {\n+          font-size: 34px;\n+        }\n+        th,\n+        td {\n+          padding: 9px;\n+        }\n+      }\n+    </style>\n+  </head>\n+  <body>\n+    <header>\n+      <span class=\"brand\">Pocket / Pull requests</span\n+      ><span class=\"muted\">Live wallet calculation · Saved PR evidence</span>\n+    </header>\n+    <main>\n+      <h1>Deduct purchases from the wallet balance</h1>\n+      <p>\n+        Let customers spend their available balance and immediately see how much\n+        remains.\n+      </p>\n+      <div class=\"meta\">\n+        <span id=\"reviewStatus\" class=\"badge bad\">Loading evidence…</span\n+        ><span>demo/remaining.ts</span\n+        ><span id=\"revision\">Loading reviewed revisions…</span\n+        ><span>1 function checked</span>\n+      </div>\n+      <p id=\"loadError\" role=\"alert\" hidden></p>\n+      <div class=\"actions\" aria-label=\"Reviewed revision\">\n+        <button id=\"original\" aria-pressed=\"true\" disabled>\n+          Original change</button\n+        ><button id=\"fixed\" aria-pressed=\"false\" disabled>\n+          Fixed revision\n+        </button>\n+      </div>\n+      <nav class=\"tabs\" aria-label=\"PR workflow\">\n+        <button data-tab=\"application\" aria-pressed=\"true\">\n+          1. Try the application</button\n+        ><button data-tab=\"review\" aria-pressed=\"false\">\n+          2. Review the finding</button\n+        ><button data-tab=\"decision\" aria-pressed=\"false\">\n+          3. Decide what happens next\n+        </button>\n+      </nav>\n+      <section id=\"application\" class=\"workspace\">\n+        <section>\n+          <div class=\"wallet\">\n+            <div class=\"wallet-title\">\n+              <strong>Pocket wallet</strong><small>Local preview</small>\n+            </div>\n+            <p class=\"muted\">Available balance</p>\n+            <div class=\"balance\" id=\"balance\">$10.00</div>\n+            <form id=\"purchase\">\n+              <label class=\"field\"\n+                ><span>Starting balance ($)</span\n+                ><input\n+                  id=\"starting\"\n+                  value=\"10.00\"\n+                  inputmode=\"decimal\"\n+                  required\n+                  aria-describedby=\"moneyHelp\" /></label\n+              ><label class=\"field\"\n+                ><span>Purchase amount ($)</span\n+                ><input\n+                  id=\"amount\"\n+                  value=\"3.00\"\n+                  inputmode=\"decimal\"\n+                  required\n+                  aria-describedby=\"moneyHelp\" /></label\n+              ><small id=\"moneyHelp\"\n+                >Up to $10,000.00; at most two decimal places. Purchase must fit\n+                the balance.</small\n+              >\n+              <div class=\"actions\" style=\"margin-top: 18px\">\n+                <button class=\"primary\" type=\"submit\">Preview purchase</button>\n+              </div>\n+            </form>\n+            <p id=\"inputError\" role=\"alert\" class=\"bad\" hidden></p>\n+            <div id=\"receipt\" class=\"receipt\" hidden aria-live=\"polite\">\n+              <strong>Purchase preview</strong>\n+              <dl>\n+                <dt>Starting balance</dt>\n+                <dd id=\"receiptStart\"></dd>\n+                <dt>Purchase</dt>\n+                <dd id=\"receiptAmount\"></dd>\n+                <dt>Balance displayed by app</dt>\n+                <dd id=\"receiptActual\"></dd>\n+                <dt>Balance required by rule</dt>\n+                <dd id=\"receiptExpected\"></dd>\n+              </dl>\n+              <span id=\"receiptStatus\" class=\"badge\"></span>\n+            </div>\n+          </div>\n+        </section>\n+        <section>\n+          <h2 id=\"appHeading\">A small code change. A visible money error.</h2>\n+          <p id=\"appCopy\">\n+            Try a $3.00 purchase from a $10.00 wallet. This revision shows $6.99\n+            remaining instead of $7.00: the customer loses an extra cent.\n+          </p>\n+          <h3>The product rule</h3>\n+          <p>\n+            A purchase reduces the balance by exactly the purchase amount. Money\n+            is stored as whole cents so the rule uses exact integer arithmetic.\n+          </p>\n+          <div class=\"code\">remaining = balance − amount</div>\n+          <div class=\"explanation\">\n+            <h3>How this becomes a PR review</h3>\n+            <ol>\n+              <li>The author changes the wallet calculation.</li>\n+              <li>\n+                The verifier checks the approved balance rule against that exact\n+                revision.\n+              </li>\n+              <li>\n+                The reviewer connects the failing input to what the customer\n+                would see.\n+              </li>\n+            </ol>\n+            <button id=\"showFinding\">Review the finding</button>\n+          </div>\n+        </section>\n+      </section>\n+      <section id=\"review\" hidden>\n+        <div class=\"workspace\">\n+          <section>\n+            <h2>What changed in the calculation?</h2>\n+            <p id=\"codeContext\">Loading source comparison…</p>\n+            <div class=\"code\" aria-label=\"Source diff\">\n+              <span id=\"removed\" class=\"removed\"></span\n+              ><span id=\"added\" class=\"added\"></span>\n+            </div>\n+            <details>\n+              <summary>Approved contract and scope</summary>\n+              <p><code>result === balance - amount</code></p>\n+              <p>\n+                <code>0 ≤ amount ≤ balance ≤ 1,000,000</code> cents. Checks\n+                apply to the bigint return expression in <code>remaining</code>.\n+              </p>\n+              <p>\n+                The checkout interface, input parsing, storage, and other\n+                application behavior are outside this contract. The application\n+                preview demonstrates the calculation; a preview alone is not\n+                solver evidence.\n+              </p>\n+            </details>\n+          </section>\n+          <section>\n+            <span id=\"findingStatus\" class=\"badge bad\"\n+              >Loading verification…</span\n+            >\n+            <h2 id=\"findingHeading\" style=\"margin-top: 16px\">\n+              The customer loses one extra cent.\n+            </h2>\n+            <p id=\"findingCopy\">\n+              The changed expression subtracts the purchase amount, then\n+              subtracts one more cent. The approved property forbids that extra\n+              deduction.\n+            </p>\n+            <div class=\"table-wrap\">\n+              <table>\n+                <thead>\n+                  <tr>\n+                    <th>Evidence</th>\n+                    <th id=\"evidenceColumn\">Reviewed revision</th>\n+                  </tr>\n+                </thead>\n+                <tbody id=\"evidence\"></tbody>\n+              </table>\n+            </div>\n+            <p id=\"attribution\"></p>\n+            <button id=\"showDecision\">See reviewer action</button>\n+          </section>\n+        </div>\n+      </section>\n+      <section id=\"decision\" hidden>\n+        <div class=\"workspace\">\n+          <section>\n+            <h2 id=\"decisionHeading\"></h2>\n+            <p id=\"decisionCopy\"></p>\n+            <div class=\"callout\">\n+              <h3>Suggested review note</h3>\n+              <p id=\"reviewNote\"></p>\n+              <button id=\"copyNote\">Copy review note</button\n+              ><span id=\"copyStatus\" role=\"status\"></span>\n+            </div>\n+            <button id=\"nextRevision\" class=\"primary\">\n+              Inspect the fixed revision\n+            </button>\n+          </section>\n+          <section>\n+            <h2>Keep the review history clear</h2>\n+            <ol id=\"history\"></ol>\n+            <p>\n+              Switch revisions deliberately. The old finding stays attached to\n+              its reviewed commit; it does not become a pass when the fix\n+              arrives.\n+            </p>\n+          </section>\n+        </div>\n+      </section>\n+      <footer>\n+        The wallet executes the exact reviewed function from Git. Evidence is\n+        captured from the live engine, with recorded timestamps and revisions;\n+        it is not a live status feed. Local previews do not move money.\n+        <a id=\"rawLink\" href=\"/api/revisions\" target=\"_blank\" rel=\"noreferrer\"\n+          >Inspect saved evidence</a\n+        >\n+      </footer>\n+    </main>\n+    <script type=\"module\" src=\"/client.mjs\"></script>\n+  </body>\n+</html>\n--- apps/wallet/money.mjs\n@@ -0,0 +1,19 @@\n+export function cents(value) {\n+  if (!/^\\d{1,5}(\\.\\d{1,2})?$/.test(value.trim()))\n+    throw Error(\"Enter a non-negative amount with at most two decimal places.\");\n+  const [whole, part = \"\"] = value.trim().split(\".\");\n+  const result = BigInt(whole) * 100n + BigInt(part.padEnd(2, \"0\"));\n+  if (result > 1000000n) throw Error(\"Amounts must be at or below $10,000.00.\");\n+  return result;\n+}\n+export function purchaseInputs(balance, amount) {\n+  const b = cents(balance),\n+    a = cents(amount);\n+  if (a > b)\n+    throw Error(\"The purchase must be at or below the starting balance.\");\n+  return [b, a];\n+}\n+export function money(value) {\n+  const n = value < 0n ? -value : value;\n+  return `${value < 0n ? \"−\" : \"\"}$${n / 100n}.${String(n % 100n).padStart(2, \"0\")}`;\n+}\n--- apps/wallet/server.mjs\n@@ -0,0 +1,122 @@\n+import { createServer } from \"node:http\";\n+import { readFileSync, existsSync } from \"node:fs\";\n+import { execFileSync } from \"node:child_process\";\n+import { createHash } from \"node:crypto\";\n+import { fileURLToPath } from \"node:url\";\n+import { resolve, dirname } from \"node:path\";\n+import ts from \"typescript\";\n+const root = resolve(dirname(fileURLToPath(import.meta.url)), \"../..\");\n+const sha256 = (s) => createHash(\"sha256\").update(s).digest(\"hex\");\n+const git = (args) =>\n+  execFileSync(\"git\", args, { cwd: root, encoding: \"utf8\" }).trimEnd();\n+function revisions() {\n+  const result = [];\n+  for (const phase of [\"bug\", \"fix\"]) {\n+    const file = resolve(root, `docs/wallet/evidence/${phase}.json`);\n+    if (!existsSync(file)) continue;\n+    const saved = JSON.parse(readFileSync(file, \"utf8\"));\n+    const b = saved.bundle;\n+    const sha = b.snapshot.identity.head_sha;\n+    if (!/^[a-f0-9]{40}$/.test(sha)) throw Error(\"Invalid recorded revision\");\n+    const source = execFileSync(\"git\", [\"show\", `${sha}:demo/remaining.ts`], {\n+      cwd: root,\n+      encoding: \"utf8\",\n+    });\n+    const artifact = b.snapshot.sources.find(\n+      (s) => s.path === \"demo/remaining.ts\",\n+    );\n+    if (\n+      !artifact ||\n+      artifact.hash !== sha256(source) ||\n+      artifact.content !== source ||\n+      b.verification.source_sha !== sha\n+    )\n+      throw Error(\"Recorded evidence does not match the Git source\");\n+    result.push({\n+      phase,\n+      sha,\n+      source,\n+      bundle: b,\n+      observed_at: saved.observed_at,\n+      publication: saved.publication,\n+      pr_url: saved.pr_url,\n+      review_id: saved.review_id,\n+    });\n+  }\n+  if (!result.length)\n+    result.push({\n+      phase: \"working\",\n+      sha: git([\"rev-parse\", \"HEAD\"]),\n+      source: readFileSync(resolve(root, \"demo/remaining.ts\"), \"utf8\"),\n+      bundle: null,\n+    });\n+  return result;\n+}\n+export function createWalletServer() {\n+  return createServer((req, res) => {\n+    const send = (status, type, body) => {\n+      res.writeHead(status, {\n+        \"content-type\": type,\n+        \"cache-control\": \"no-store\",\n+        \"content-security-policy\":\n+          \"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\",\n+        \"x-content-type-options\": \"nosniff\",\n+      });\n+      res.end(body);\n+    };\n+    try {\n+      if (req.method !== \"GET\")\n+        return send(405, \"text/plain\", \"Method not allowed\");\n+      const path = new URL(req.url, \"http://localhost\").pathname;\n+      const files = {\n+        \"/\": \"index.html\",\n+        \"/client.mjs\": \"client.mjs\",\n+        \"/money.mjs\": \"money.mjs\",\n+      };\n+      if (files[path])\n+        return send(\n+          200,\n+          path === \"/\" ? \"text/html; charset=utf-8\" : \"text/javascript\",\n+          readFileSync(resolve(root, \"apps/wallet\", files[path])),\n+        );\n+      if (path === \"/api/revisions\")\n+        return send(200, \"application/json\", JSON.stringify(revisions()));\n+      const match = /^\\/revision\\/(bug|fix|working)\\.mjs$/.exec(path);\n+      if (match) {\n+        const revision = revisions().find((r) => r.phase === match[1]);\n+        if (!revision) return send(404, \"text/plain\", \"Revision not recorded\");\n+        // Compile the exact reviewed Git source; never substitute a second wallet implementation.\n+        return send(\n+          200,\n+          \"text/javascript\",\n+          ts.transpileModule(revision.source, {\n+            compilerOptions: {\n+              target: ts.ScriptTarget.ES2022,\n+              module: ts.ModuleKind.ES2022,\n+            },\n+          }).outputText,\n+        );\n+      }\n+      return send(404, \"text/plain\", \"Not found\");\n+    } catch (error) {\n+      console.error(error.message);\n+      send(\n+        503,\n+        \"application/json\",\n+        JSON.stringify({\n+          error:\n+            \"Evidence unavailable or source identity mismatch. Check the server log.\",\n+        }),\n+      );\n+    }\n+  });\n+}\n+if (\n+  process.argv[1] &&\n+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)\n+) {\n+  const port = Number(process.env.WALLET_PORT ?? 4324);\n+  createWalletServer().listen(port, \"127.0.0.1\", () =>\n+    console.log(`Wallet PR demo: http://127.0.0.1:${port}`),\n+  );\n+}\n--- apps/wallet/wallet.test.mjs\n@@ -0,0 +1,47 @@\n+import test from \"node:test\";\n+import assert from \"node:assert/strict\";\n+import { cents, money, purchaseInputs } from \"./money.mjs\";\n+import { createWalletServer } from \"./server.mjs\";\n+test(\"money parsing preserves exact cents and enforces contract inputs\", () => {\n+  assert.equal(cents(\"0.29\"), 29n);\n+  assert.equal(cents(\"10000.00\"), 1000000n);\n+  assert.equal(money(-1n), \"−$0.01\");\n+  assert.deepEqual(purchaseInputs(\"10.00\", \"10.00\"), [1000n, 1000n]);\n+  for (const input of [\"-1\", \"1e2\", \"0.001\", \"10000.01\", \"NaN\", \"\"])\n+    assert.throws(() => cents(input));\n+  assert.throws(() => purchaseInputs(\"1.00\", \"1.01\"));\n+});\n+test(\"wallet serves the exact reviewed source and rejects unknown routes\", async () => {\n+  const server = createWalletServer();\n+  await new Promise((r) => server.listen(0, \"127.0.0.1\", r));\n+  try {\n+    const base = `http://127.0.0.1:${server.address().port}`;\n+    const response = await fetch(base + \"/api/revisions\");\n+    assert.equal(response.status, 200);\n+    const revisions = await response.json();\n+    assert.ok(revisions.length);\n+    for (const r of revisions) {\n+      const code = await (\n+        await fetch(`${base}/revision/${r.phase}.mjs`)\n+      ).text();\n+      const module = await import(\n+        \"data:text/javascript;base64,\" + Buffer.from(code).toString(\"base64\")\n+      );\n+      assert.equal(typeof module.remaining, \"function\");\n+      if (r.bundle?.verification.counterexample) {\n+        const c = r.bundle.verification.counterexample;\n+        assert.equal(\n+          String(module.remaining(BigInt(c.balance), BigInt(c.amount))),\n+          r.bundle.verification.replay.actual,\n+        );\n+      }\n+    }\n+    assert.equal((await fetch(base + \"/revision/arbitrary.mjs\")).status, 404);\n+    assert.equal(\n+      (await fetch(base + \"/api/revisions\", { method: \"POST\" })).status,\n+      405,\n+    );\n+  } finally {\n+    await new Promise((r) => server.close(r));\n+  }\n+});\n--- docs/wallet/README.md\n@@ -0,0 +1,34 @@\n+# Pocket wallet: real PR walkthrough\n+\n+This runnable wallet uses `demo/remaining.ts` for purchases. Amounts are whole bigint cents. The demo PR intentionally introduces an extra `1n` deduction, then restores exact subtraction in a separate commit. The unchanged trusted `config/demo-contract.json` requires `result = balance - amount` with `0 ≤ amount ≤ balance ≤ 1,000,000`.\n+\n+## Present the workflow\n+\n+```sh\n+npm ci\n+npm run wallet\n+```\n+\n+Open http://127.0.0.1:4324. Choose **Original change**, preview $3.00 from $10.00, and observe $6.99. Open **Review the finding** for the actual solver-generated counterexample (which may differ from the friendly $10/$3 example), recorded source replay, baseline, and contract hash. Open **Decide what happens next**, then **Inspect the fixed revision** to rerun the same purchase and see $7.00.\n+\n+Both revisions execute their exact Git source through TypeScript transpilation, not a second hand-coded approximation. Saved evidence is checked against the source hash and Git revision before it is served. Clone with full history; shallow clones may lack the original bug commit. If evidence has not yet been captured, the wallet labels the working calculation unverified.\n+\n+The browser displays captured real engine outcomes, not a continuously refreshed GitHub status. Source replay and whole-input verification are separate from the customer-facing local preview. The app has no payment integration or persistent account state; each preview starts from the entered balance. Input parsing, UI, and persistence are not covered by the scoped proof.\n+\n+## Capture the actual PR stages\n+\n+The existing local engine and configured GitHub webhook perform the review and publish the advisory. After pushing each stage, capture its exact current PR head using the read-only local engine credential:\n+\n+```sh\n+node scripts/capture-wallet-evidence.mjs bug PR_NUMBER /private/path/.env.runtime\n+# Push the correction to demo/remaining.ts, then:\n+node scripts/capture-wallet-evidence.mjs fix PR_NUMBER /private/path/.env.runtime\n+```\n+\n+The capture command waits for a completed, published review. It requires a verified baseline, confirmed source replay for the bug, and a verified fixed head. Files are written once so a later run cannot silently replace the recorded revisions. Credentials stay local and are never included in browser responses or evidence files.\n+\n+For a new live performance, create a new `MichaelF/` branch and PR, push the buggy expression, wait for the webhook result, and push the fix without changing the contract. The committed evidence retains the original demonstration; write fresh captures to a separate directory or checkout rather than overwriting those records.\n+\n+## Checks\n+\n+`npm run wallet:test` checks exact money parsing, contract input boundaries, HTTP routes, and execution of saved counterexamples against the reviewed source. `npm run typecheck` checks the repository’s TypeScript. A verified fixed calculation does not constitute approval of the whole application.\n--- package.json\n@@ -16,7 +16,9 @@\n     \"dashboard:build\": \"esbuild apps/dashboard/worker.ts --bundle --format=esm --platform=browser --outfile=apps/dashboard/dist/server/index.js\",\n     \"local:demo\": \"node scripts/local-demo.mjs\",\n     \"test:postgres\": \"tsx --test apps/engine/*.test.ts tests/*.test.ts\",\n-    \"format\": \"prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json\"\n+    \"format\": \"prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json\",\n+    \"wallet\": \"node apps/wallet/server.mjs\",\n+    \"wallet:test\": \"node --test apps/wallet/wallet.test.mjs\"\n   },\n   \"dependencies\": {\n     \"pg\": \"8.16.3\",\n--- scripts/capture-wallet-evidence.mjs\n@@ -0,0 +1,98 @@\n+import { readFileSync, mkdirSync, writeFileSync } from \"node:fs\";\n+import { execFileSync } from \"node:child_process\";\n+import { resolve, dirname } from \"node:path\";\n+import { fileURLToPath } from \"node:url\";\n+const root = resolve(dirname(fileURLToPath(import.meta.url)), \"..\");\n+const [phase, number, credentials] = process.argv.slice(2);\n+if (\n+  ![\"bug\", \"fix\"].includes(phase) ||\n+  !/^\\d+$/.test(number ?? \"\") ||\n+  !credentials\n+)\n+  throw Error(\n+    \"Usage: node scripts/capture-wallet-evidence.mjs bug|fix PR_NUMBER /private/path/.env.runtime\",\n+  );\n+const destination = resolve(root, `docs/wallet/evidence/${phase}.json`);\n+const runtime = JSON.parse(readFileSync(credentials, \"utf8\"));\n+const gh = (args) =>\n+  JSON.parse(execFileSync(\"gh\", args, { cwd: root, encoding: \"utf8\" }));\n+const pr = gh([\"pr\", \"view\", number, \"--json\", \"headRefOid,url\"]);\n+const repository = gh([\n+  \"api\",\n+  \"repos/f1shyfang/formal-verification-pr-workflow\",\n+]);\n+const origin = process.env.ENGINE_URL ?? \"http://127.0.0.1:3000\";\n+if (![\"localhost\", \"127.0.0.1\"].includes(new URL(origin).hostname))\n+  throw Error(\"Capture credentials are restricted to the local engine\");\n+async function get(path) {\n+  const r = await fetch(origin + path, {\n+    headers: { authorization: `Bearer ${runtime.ENGINE_READ_TOKEN}` },\n+  });\n+  if (!r.ok) throw Error(`Engine returned ${r.status}`);\n+  return r.json();\n+}\n+const deadline = Date.now() + 180000;\n+while (Date.now() < deadline) {\n+  const list = await get(`/v1/reviews?repository_id=${repository.id}`);\n+  const review = list.reviews.find(\n+    (r) =>\n+      Number(r.pr_number) === Number(number) &&\n+      r.head_sha === pr.headRefOid &&\n+      r.execution === \"completed\" &&\n+      r.publication === \"published\",\n+  );\n+  if (review) {\n+    const detail = await get(`/v1/reviews/${review.id}`),\n+      b = detail.bundle;\n+    const want = phase === \"bug\" ? \"violated\" : \"verified\";\n+    if (\n+      b?.verification.status !== want ||\n+      (phase === \"bug\" && b.verification.replay.status !== \"confirmed\")\n+    )\n+      throw Error(\n+        \"Unexpected verification outcome; inspect the engine before proceeding\",\n+      );\n+    if (b.baseline.status !== \"verified\")\n+      throw Error(\"Baseline must verify under the same contract\");\n+    mkdirSync(dirname(destination), { recursive: true });\n+    // Exclusive write preserves the first captured immutable review for each phase.\n+    writeFileSync(\n+      destination,\n+      JSON.stringify(\n+        {\n+          observed_at: new Date().toISOString(),\n+          pr_url: pr.url,\n+          review_id: review.id,\n+          publication: detail.review.publication,\n+          bundle: b,\n+        },\n+        null,\n+        2,\n+      ) + \"\\n\",\n+      { flag: \"wx\" },\n+    );\n+    console.log(\n+      JSON.stringify(\n+        {\n+          phase,\n+          head: pr.headRefOid,\n+          review_id: review.id,\n+          status: b.verification.status,\n+          replay: b.verification.replay,\n+          counterexample: b.verification.counterexample,\n+          baseline: b.baseline.status,\n+          contract_hash: b.contract_hash,\n+          publication: detail.review.publication,\n+        },\n+        null,\n+        2,\n+      ),\n+    );\n+    process.exit(0);\n+  }\n+  console.log(\"Waiting for real webhook review and advisory publication…\");\n+  await new Promise((r) => setTimeout(r, 5000));\n+}\n+throw Error(\n+  \"No completed published review for the current PR head within 180 seconds\",\n+);",
+      "state": "open",
+      "title": "Demo: Pocket wallet purchase → verified bug → pushed fix",
+      "context": {
+        "coverage": "incomplete",
+        "included": [
+          {
+            "path": "apps/wallet/client.mjs",
+            "end_line": 218,
+            "start_line": 1,
+            "evidence_id": "src-728cd9af32ce6bc3"
+          },
+          {
+            "path": "apps/wallet/index.html",
+            "end_line": 516,
+            "start_line": 1,
+            "evidence_id": "src-b08610bafa350676"
+          },
+          {
+            "path": "apps/wallet/money.mjs",
+            "end_line": 20,
+            "start_line": 1,
+            "evidence_id": "src-038d5bdd8722d5de"
+          },
+          {
+            "path": "apps/wallet/server.mjs",
+            "end_line": 123,
+            "start_line": 1,
+            "evidence_id": "src-847c1dab1eec018a"
+          },
+          {
+            "path": "apps/wallet/wallet.test.mjs",
+            "end_line": 48,
+            "start_line": 1,
+            "evidence_id": "src-0583cff396e7a387"
+          },
+          {
+            "path": "docs/wallet/README.md",
+            "end_line": 35,
+            "start_line": 1,
+            "evidence_id": "src-08ffb6786fc8d540"
+          },
+          {
+            "path": "package.json",
+            "end_line": 37,
+            "start_line": 1,
+            "evidence_id": "src-d333eb2cdbc53e2a"
+          },
+          {
+            "path": "scripts/capture-wallet-evidence.mjs",
+            "end_line": 99,
+            "start_line": 1,
+            "evidence_id": "src-1f425ee22d69bf72"
+          },
+          {
+            "path": "demo/remaining.ts",
+            "end_line": 4,
+            "start_line": 1,
+            "evidence_id": "src-75592525c0c4d477"
+          }
+        ],
+        "omissions": [
+          "Diff capped at 400 added lines; total observed 1055",
+          "apps/wallet/client.mjs: merge-base source unavailable",
+          "apps/wallet/index.html: merge-base source unavailable",
+          "apps/wallet/money.mjs: merge-base source unavailable",
+          "apps/wallet/server.mjs: merge-base source unavailable",
+          "apps/wallet/wallet.test.mjs: merge-base source unavailable",
+          "docs/wallet/README.md: merge-base source unavailable",
+          "scripts/capture-wallet-evidence.mjs: merge-base source unavailable"
+        ]
+      },
+      "sources": [
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "728cd9af32ce6bc37fefbef526878504e0b5c29a24c9d39642c5667d7873c2b4",
+          "path": "apps/wallet/client.mjs",
+          "content": "import { money, purchaseInputs } from \"./money.mjs\";\nconst $ = (id) => document.getElementById(id);\nlet revisions = [],\n  selected,\n  calculate,\n  previewed = false,\n  selection = 0;\nfunction show(name) {\n  for (const n of [\"application\", \"review\", \"decision\"])\n    $(n).hidden = n !== name;\n  document\n    .querySelectorAll(\"[data-tab]\")\n    .forEach((b) =>\n      b.setAttribute(\"aria-pressed\", String(b.dataset.tab === name)),\n    );\n}\nfunction preview() {\n  if (!calculate) return;\n  try {\n    const [b, a] = purchaseInputs($(\"starting\").value, $(\"amount\").value);\n    const actual = calculate(b, a);\n    previewed = true;\n    $(\"inputError\").hidden = true;\n    $(\"receipt\").hidden = false;\n    $(\"balance\").textContent = money(actual);\n    for (const [id, value] of Object.entries({\n      receiptStart: b,\n      receiptAmount: a,\n      receiptActual: actual,\n      receiptExpected: b - a,\n    }))\n      $(id).textContent = money(value);\n    $(\"receiptStatus\").textContent =\n      actual === b - a\n        ? \"Matches the purchase rule for this input\"\n        : \"Does not match the purchase rule\";\n    $(\"receiptStatus\").className =\n      \"badge \" + (actual === b - a ? \"good\" : \"bad\");\n  } catch (e) {\n    $(\"inputError\").hidden = false;\n    $(\"inputError\").textContent = e.message;\n    $(\"receipt\").hidden = true;\n    $(\"balance\").textContent = \"—\";\n  }\n}\nfunction render() {\n  const r = selected,\n    b = r.bundle,\n    v = b?.verification;\n  const verified = v?.status === \"verified\",\n    confirmed = v?.status === \"violated\" && v.replay.status === \"confirmed\";\n  const label = verified\n    ? \"Verified within scope\"\n    : confirmed\n      ? \"Violation confirmed\"\n      : v\n        ? `${v.status} · replay ${v.replay.status}`\n        : \"Verification not yet captured\";\n  const tone = verified ? \"good\" : confirmed ? \"bad\" : \"neutral\";\n  $(\"revision\").textContent =\n    `Reviewing ${r.sha.slice(0, 10)} · ${r.phase === \"bug\" ? \"original change\" : r.phase === \"fix\" ? \"fixed revision\" : \"working source (unverified)\"}`;\n  for (const id of [\"reviewStatus\", \"findingStatus\"]) {\n    $(id).textContent = label;\n    $(id).className = `badge ${tone}`;\n  }\n  $(\"original\").disabled = !revisions.some((r) => r.phase === \"bug\");\n  $(\"fixed\").disabled = !revisions.some((r) => r.phase === \"fix\");\n  $(\"original\").setAttribute(\"aria-pressed\", String(r.phase === \"bug\"));\n  $(\"fixed\").setAttribute(\"aria-pressed\", String(r.phase === \"fix\"));\n  $(\"prLink\").hidden = !r.pr_url;\n  if (r.pr_url) $(\"prLink\").href = r.pr_url;\n  $(\"appHeading\").textContent =\n    r.phase === \"fix\"\n      ? \"Try the same purchase after the fix.\"\n      : \"See the calculation as the customer sees it.\";\n  $(\"appCopy\").textContent =\n    \"Preview a $3.00 purchase from a $10.00 wallet. The result below comes from this revision’s actual remaining function. Then inspect the independently recorded verification evidence.\";\n  $(\"codeContext\").textContent = b\n    ? `Merge base ${b.snapshot.identity.merge_base_sha.slice(0, 10)} → reviewed ${r.sha.slice(0, 10)}`\n    : \"Working source; no saved verification yet.\";\n  $(\"removed\").textContent =\n    \"- \" +\n    (b?.snapshot.baseline_sources?.[0]?.content.trim() ??\n      \"Baseline not recorded\");\n  $(\"added\").textContent = \"+ \" + r.source.trim();\n  $(\"findingHeading\").textContent = verified\n    ? \"The approved balance rule holds.\"\n    : confirmed\n      ? \"The source violates the approved balance rule.\"\n      : \"Read the recorded outcome before deciding.\";\n  $(\"findingCopy\").textContent = verified\n    ? \"The solver found no violating input within the approved assumptions. This establishes the scoped property, not whole-application safety.\"\n    : confirmed\n      ? \"The solver found a failing input, and sandboxed execution of the reviewed source confirmed the counterexample.\"\n      : \"A local preview is not a proof. No confirmed conclusion is inferred from missing or incomplete evidence.\";\n  $(\"evidenceColumn\").textContent = r.sha.slice(0, 10);\n  const rows = [\n    [\"Solver result\", v?.status ?? \"Not captured\"],\n    [\"Source replay\", v?.replay.status ?? \"Not captured\"],\n  ];\n  if (v?.counterexample) {\n    const c = v.counterexample;\n    rows.push([\n      \"Solver-generated input\",\n      `balance = ${c.balance}n; amount = ${c.amount}n`,\n    ]);\n    rows.push([\n      \"Required by equality property\",\n      `${BigInt(c.balance) - BigInt(c.amount)}n (${money(BigInt(c.balance) - BigInt(c.amount))})`,\n    ]);\n    rows.push([\n      \"Recorded source output\",\n      v.replay.actual === undefined\n        ? \"Not recorded\"\n        : `${v.replay.actual}n (${money(BigInt(v.replay.actual))})`,\n    ]);\n  }\n  rows.push(\n    [\"Merge-base verification\", b?.baseline.status ?? \"Not captured\"],\n    [\"AI review\", b?.ai_review.status ?? \"Not captured\"],\n    [\"GitHub summary\", r.publication ?? \"Not captured\"],\n    [\n      \"Captured at\",\n      r.observed_at ? new Date(r.observed_at).toLocaleString() : \"Not captured\",\n    ],\n    [\"Contract hash\", b?.contract_hash ?? \"Not captured\"],\n  );\n  $(\"evidence\").replaceChildren();\n  for (const [k, value] of rows) {\n    const tr = document.createElement(\"tr\");\n    for (const text of [k, value]) {\n      const td = document.createElement(\"td\");\n      td.textContent = text;\n      td.style.overflowWrap = \"anywhere\";\n      tr.append(td);\n    }\n    $(\"evidence\").append(tr);\n  }\n  $(\"attribution\").textContent =\n    \"Recorded attribution: \" +\n    (b?.regression ?? \"unavailable\") +\n    \". Historical results stay attached to their original commits.\";\n  $(\"decisionHeading\").textContent = confirmed\n    ? \"Request a fix with a reproducible example.\"\n    : verified\n      ? \"Continue the human review.\"\n      : \"Inspect the incomplete evidence.\";\n  $(\"decisionCopy\").textContent = verified\n    ? \"The scoped calculation passes. Review input validation, UI behavior, and persistence before making the final PR decision.\"\n    : \"The review note identifies the checked revision and actual solver outcome. The fix must receive its own review result.\";\n  $(\"reviewNote\").textContent = confirmed\n    ? `At ${r.sha}, remaining(${v.counterexample.balance}n, ${v.counterexample.amount}n) returns ${v.replay.actual}n; the approved equality requires ${BigInt(v.counterexample.balance) - BigInt(v.counterexample.amount)}n. Source replay is confirmed. Please remove the extra 1n deduction.`\n    : `At ${r.sha}, the recorded solver outcome is ${v?.status ?? \"not captured\"}. ${verified ? \"The approved subtraction rule holds within scope; the rest of the application still requires human review.\" : \"Do not infer success from an incomplete check.\"}`;\n  $(\"nextRevision\").hidden =\n    r.phase === \"fix\" || !revisions.some((r) => r.phase === \"fix\");\n  $(\"history\").replaceChildren();\n  for (const rev of revisions) {\n    const li = document.createElement(\"li\");\n    li.textContent = `${rev.sha.slice(0, 10)} · ${rev.phase} · ${rev.bundle?.verification.status ?? \"Not captured\"}`;\n    $(\"history\").append(li);\n  }\n  $(\"copyStatus\").textContent = \"\";\n  if (previewed) preview();\n}\nasync function select(phase) {\n  const epoch = ++selection;\n  calculate = null;\n  $(\"purchase\").querySelector(\"button\").disabled = true;\n  try {\n    const next = revisions.find((r) => r.phase === phase);\n    const module = await import(`/revision/${phase}.mjs`);\n    if (epoch !== selection) return;\n    selected = next;\n    calculate = module.remaining;\n    render();\n    $(\"purchase\").querySelector(\"button\").disabled = false;\n  } catch {\n    $(\"loadError\").hidden = false;\n    $(\"loadError\").textContent =\n      \"Could not load the exact reviewed source. Reload the page to retry.\";\n  }\n}\n$(\"purchase\").onsubmit = (e) => {\n  e.preventDefault();\n  preview();\n};\n$(\"original\").onclick = () => select(\"bug\");\n$(\"fixed\").onclick = () => select(\"fix\");\ndocument\n  .querySelectorAll(\"[data-tab]\")\n  .forEach((b) => (b.onclick = () => show(b.dataset.tab)));\n$(\"showFinding\").onclick = () => show(\"review\");\n$(\"showDecision\").onclick = () => show(\"decision\");\n$(\"nextRevision\").onclick = async () => {\n  await select(\"fix\");\n  show(\"application\");\n  preview();\n};\n$(\"copyNote\").onclick = async () => {\n  try {\n    await navigator.clipboard.writeText($(\"reviewNote\").textContent);\n    $(\"copyStatus\").textContent = \" Copied\";\n  } catch {\n    $(\"copyStatus\").textContent = \" Select and copy the note above.\";\n  }\n};\ntry {\n  const response = await fetch(\"/api/revisions\");\n  if (!response.ok) throw Error();\n  revisions = await response.json();\n  await select(revisions[0].phase);\n} catch {\n  $(\"loadError\").hidden = false;\n  $(\"loadError\").textContent =\n    \"Evidence could not be loaded. Check the wallet server and reload.\";\n  $(\"purchase\").querySelector(\"button\").disabled = true;\n}\n",
+          "end_line": 218,
+          "start_line": 1,
+          "evidence_id": "src-728cd9af32ce6bc3"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "b08610bafa350676f56c8cb862e16478231f30004c81bcfdb42e70a6638875f6",
+          "path": "apps/wallet/index.html",
+          "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <title>Pocket · Review a wallet change</title>\n    <style>\n      :root {\n        font:\n          15px/1.6 system-ui,\n          sans-serif;\n        color: #302e29;\n        background: #f7f4eb;\n        --line: #d8d2c4;\n        --accent: #3c6660;\n      }\n      * {\n        box-sizing: border-box;\n        scrollbar-color: #898276 #f7f4eb;\n      }\n      body {\n        margin: 0;\n      }\n      button,\n      input {\n        font: inherit;\n        color: inherit;\n      }\n      button {\n        border: 1px solid #898276;\n        background: #fffdf7;\n        border-radius: 5px;\n        padding: 9px 14px;\n        cursor: pointer;\n      }\n      button:hover {\n        background: #eee9dd;\n      }\n      button:disabled {\n        opacity: 0.5;\n        cursor: default;\n      }\n      button[aria-pressed=\"true\"],\n      .primary {\n        background: #3c6660;\n        color: white;\n        border-color: #3c6660;\n      }\n      button:focus-visible,\n      input:focus-visible,\n      summary:focus-visible,\n      a:focus-visible {\n        outline: 2px solid var(--accent);\n        outline-offset: 4px;\n      }\n      input {\n        width: 100%;\n        border: 1px solid #898276;\n        background: #fffdf7;\n        border-radius: 5px;\n        padding: 10px;\n        caret-color: var(--accent);\n      }\n      ::selection {\n        background: #d7e5dc;\n      }\n      a,\n      summary {\n        color: var(--accent);\n        text-underline-offset: 3px;\n      }\n      header {\n        border-bottom: 1px solid var(--line);\n        padding: 16px 28px;\n        display: flex;\n        justify-content: space-between;\n        gap: 16px;\n        flex-wrap: wrap;\n      }\n      .brand {\n        font-weight: 700;\n      }\n      main {\n        max-width: 1320px;\n        padding: 28px;\n        margin: auto;\n      }\n      h1 {\n        font-size: 30px;\n        line-height: 1.25;\n        letter-spacing: -0.025em;\n        margin: 0 0 10px;\n      }\n      h2 {\n        font-size: 21px;\n        line-height: 1.35;\n        margin: 0 0 12px;\n      }\n      h3 {\n        font-size: 15px;\n        margin: 20px 0 8px;\n      }\n      p {\n        max-width: 70ch;\n        margin: 8px 0 16px;\n      }\n      .muted,\n      small {\n        color: #6b665c;\n      }\n      .meta,\n      .actions,\n      .tabs {\n        display: flex;\n        gap: 12px;\n        align-items: center;\n        flex-wrap: wrap;\n      }\n      .meta {\n        font-size: 13px;\n        margin: 16px 0;\n      }\n      .tabs {\n        border-block: 1px solid var(--line);\n        padding: 14px 0;\n        margin: 24px 0;\n      }\n      .tabs button {\n        background: transparent;\n        border-color: transparent;\n        color: #6b665c;\n      }\n      .tabs button[aria-pressed=\"true\"] {\n        border-color: var(--accent);\n        color: #274c46;\n        background: #e3ece4;\n      }\n      .workspace {\n        display: grid;\n        grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);\n        gap: 32px;\n      }\n      .wallet {\n        border: 1px solid var(--line);\n        background: #fffdf7;\n        padding: 24px;\n        border-radius: 6px;\n      }\n      .wallet-title {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding-bottom: 14px;\n        border-bottom: 1px solid var(--line);\n      }\n      .balance {\n        font-size: 40px;\n        line-height: 1.3;\n        margin: 10px 0 24px;\n        font-variant-numeric: tabular-nums;\n      }\n      .field {\n        display: block;\n        margin: 14px 0;\n      }\n      .field span {\n        display: block;\n        font-size: 13px;\n        margin-bottom: 6px;\n      }\n      .receipt {\n        margin-top: 20px;\n        padding-top: 16px;\n        border-top: 1px solid var(--line);\n      }\n      dl {\n        display: grid;\n        grid-template-columns: 1fr 1fr;\n        gap: 10px;\n        margin: 14px 0;\n      }\n      dd {\n        margin: 0;\n        text-align: right;\n        font-variant-numeric: tabular-nums;\n      }\n      dt {\n        color: #6b665c;\n      }\n      .badge {\n        display: inline-block;\n        font-size: 13px;\n        padding: 4px 8px;\n        border-radius: 5px;\n        border: 1px solid;\n      }\n      .bad {\n        color: #943f3a;\n        background: #f7e6e0;\n      }\n      .good {\n        color: #356345;\n        background: #e6efdf;\n      }\n      .neutral {\n        color: #3c6660;\n        background: #e7eee6;\n      }\n      .explanation {\n        border-top: 1px solid var(--line);\n        padding-top: 22px;\n        margin-top: 22px;\n      }\n      .code {\n        background: #f1eee4;\n        border: 1px solid var(--line);\n        padding: 16px;\n        overflow: auto;\n        font:\n          13px/1.8 ui-monospace,\n          monospace;\n        white-space: pre;\n      }\n      .removed {\n        display: block;\n        background: #f3e3de;\n      }\n      .added {\n        display: block;\n        background: #e4efdf;\n      }\n      table {\n        border-collapse: collapse;\n        width: 100%;\n        margin: 18px 0;\n        font-size: 14px;\n      }\n      th,\n      td {\n        padding: 12px;\n        text-align: left;\n        border-bottom: 1px solid var(--line);\n        vertical-align: top;\n      }\n      th {\n        font-weight: 600;\n        background: #f1eee4;\n      }\n      .table-wrap {\n        overflow: auto;\n      }\n      .callout {\n        background: #fffdf7;\n        border: 1px solid var(--line);\n        padding: 20px;\n        margin: 18px 0;\n      }\n      ol {\n        padding-left: 22px;\n      }\n      li {\n        margin-bottom: 12px;\n      }\n      details {\n        padding: 16px 0;\n        border-top: 1px solid var(--line);\n        margin-top: 20px;\n      }\n      summary {\n        cursor: pointer;\n      }\n      footer {\n        font-size: 13px;\n        color: #6b665c;\n        border-top: 1px solid var(--line);\n        padding-top: 20px;\n        margin-top: 30px;\n      }\n      [hidden] {\n        display: none !important;\n      }\n      @media (max-width: 800px) {\n        header,\n        main {\n          padding: 18px;\n        }\n        .workspace {\n          grid-template-columns: 1fr;\n          gap: 24px;\n        }\n        h1 {\n          font-size: 25px;\n        }\n        .wallet {\n          padding: 20px;\n        }\n        .tabs {\n          gap: 4px;\n        }\n        .tabs button {\n          padding: 9px;\n        }\n        .balance {\n          font-size: 34px;\n        }\n        th,\n        td {\n          padding: 9px;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <header>\n      <span class=\"brand\">Pocket / Pull requests</span\n      ><span class=\"muted\">Live wallet calculation · Saved PR evidence</span>\n    </header>\n    <main>\n      <h1>Deduct purchases from the wallet balance</h1>\n      <p>\n        Let customers spend their available balance and immediately see how much\n        remains.\n      </p>\n      <div class=\"meta\">\n        <span id=\"reviewStatus\" class=\"badge bad\">Loading evidence…</span\n        ><span>demo/remaining.ts</span\n        ><span id=\"revision\">Loading reviewed revisions…</span\n        ><span>1 function checked</span>\n      </div>\n      <p id=\"loadError\" role=\"alert\" hidden></p>\n      <div class=\"actions\" aria-label=\"Reviewed revision\">\n        <button id=\"original\" aria-pressed=\"true\" disabled>\n          Original change</button\n        ><button id=\"fixed\" aria-pressed=\"false\" disabled>\n          Fixed revision\n        </button>\n      </div>\n      <nav class=\"tabs\" aria-label=\"PR workflow\">\n        <button data-tab=\"application\" aria-pressed=\"true\">\n          1. Try the application</button\n        ><button data-tab=\"review\" aria-pressed=\"false\">\n          2. Review the finding</button\n        ><button data-tab=\"decision\" aria-pressed=\"false\">\n          3. Decide what happens next\n        </button>\n      </nav>\n      <section id=\"application\" class=\"workspace\">\n        <section>\n          <div class=\"wallet\">\n            <div class=\"wallet-title\">\n              <strong>Pocket wallet</strong><small>Local preview</small>\n            </div>\n            <p class=\"muted\">Available balance</p>\n            <div class=\"balance\" id=\"balance\">$10.00</div>\n            <form id=\"purchase\">\n              <label class=\"field\"\n                ><span>Starting balance ($)</span\n                ><input\n                  id=\"starting\"\n                  value=\"10.00\"\n                  inputmode=\"decimal\"\n                  required\n                  aria-describedby=\"moneyHelp\" /></label\n              ><label class=\"field\"\n                ><span>Purchase amount ($)</span\n                ><input\n                  id=\"amount\"\n                  value=\"3.00\"\n                  inputmode=\"decimal\"\n                  required\n                  aria-describedby=\"moneyHelp\" /></label\n              ><small id=\"moneyHelp\"\n                >Up to $10,000.00; at most two decimal places. Purchase must fit\n                the balance.</small\n              >\n              <div class=\"actions\" style=\"margin-top: 18px\">\n                <button class=\"primary\" type=\"submit\">Preview purchase</button>\n              </div>\n            </form>\n            <p id=\"inputError\" role=\"alert\" class=\"bad\" hidden></p>\n            <div id=\"receipt\" class=\"receipt\" hidden aria-live=\"polite\">\n              <strong>Purchase preview</strong>\n              <dl>\n                <dt>Starting balance</dt>\n                <dd id=\"receiptStart\"></dd>\n                <dt>Purchase</dt>\n                <dd id=\"receiptAmount\"></dd>\n                <dt>Balance displayed by app</dt>\n                <dd id=\"receiptActual\"></dd>\n                <dt>Balance required by rule</dt>\n                <dd id=\"receiptExpected\"></dd>\n              </dl>\n              <span id=\"receiptStatus\" class=\"badge\"></span>\n            </div>\n          </div>\n        </section>\n        <section>\n          <h2 id=\"appHeading\">A small code change. A visible money error.</h2>\n          <p id=\"appCopy\">\n            Try a $3.00 purchase from a $10.00 wallet. This revision shows $6.99\n            remaining instead of $7.00: the customer loses an extra cent.\n          </p>\n          <h3>The product rule</h3>\n          <p>\n            A purchase reduces the balance by exactly the purchase amount. Money\n            is stored as whole cents so the rule uses exact integer arithmetic.\n          </p>\n          <div class=\"code\">remaining = balance − amount</div>\n          <div class=\"explanation\">\n            <h3>How this becomes a PR review</h3>\n            <ol>\n              <li>The author changes the wallet calculation.</li>\n              <li>\n                The verifier checks the approved balance rule against that exact\n                revision.\n              </li>\n              <li>\n                The reviewer connects the failing input to what the customer\n                would see.\n              </li>\n            </ol>\n            <button id=\"showFinding\">Review the finding</button>\n          </div>\n        </section>\n      </section>\n      <section id=\"review\" hidden>\n        <div class=\"workspace\">\n          <section>\n            <h2>What changed in the calculation?</h2>\n            <p id=\"codeContext\">Loading source comparison…</p>\n            <div class=\"code\" aria-label=\"Source diff\">\n              <span id=\"removed\" class=\"removed\"></span\n              ><span id=\"added\" class=\"added\"></span>\n            </div>\n            <details>\n              <summary>Approved contract and scope</summary>\n              <p><code>result === balance - amount</code></p>\n              <p>\n                <code>0 ≤ amount ≤ balance ≤ 1,000,000</code> cents. Checks\n                apply to the bigint return expression in <code>remaining</code>.\n              </p>\n              <p>\n                The checkout interface, input parsing, storage, and other\n                application behavior are outside this contract. The application\n                preview demonstrates the calculation; a preview alone is not\n                solver evidence.\n              </p>\n            </details>\n          </section>\n          <section>\n            <span id=\"findingStatus\" class=\"badge bad\"\n              >Loading verification…</span\n            >\n            <h2 id=\"findingHeading\" style=\"margin-top: 16px\">\n              The customer loses one extra cent.\n            </h2>\n            <p id=\"findingCopy\">\n              The changed expression subtracts the purchase amount, then\n              subtracts one more cent. The approved property forbids that extra\n              deduction.\n            </p>\n            <div class=\"table-wrap\">\n              <table>\n                <thead>\n                  <tr>\n                    <th>Evidence</th>\n                    <th id=\"evidenceColumn\">Reviewed revision</th>\n                  </tr>\n                </thead>\n                <tbody id=\"evidence\"></tbody>\n              </table>\n            </div>\n            <p id=\"attribution\"></p>\n            <button id=\"showDecision\">See reviewer action</button>\n          </section>\n        </div>\n      </section>\n      <section id=\"decision\" hidden>\n        <div class=\"workspace\">\n          <section>\n            <h2 id=\"decisionHeading\"></h2>\n            <p id=\"decisionCopy\"></p>\n            <div class=\"callout\">\n              <h3>Suggested review note</h3>\n              <p id=\"reviewNote\"></p>\n              <button id=\"copyNote\">Copy review note</button\n              ><span id=\"copyStatus\" role=\"status\"></span>\n            </div>\n            <button id=\"nextRevision\" class=\"primary\">\n              Inspect the fixed revision\n            </button>\n          </section>\n          <section>\n            <h2>Keep the review history clear</h2>\n            <ol id=\"history\"></ol>\n            <p>\n              Switch revisions deliberately. The old finding stays attached to\n              its reviewed commit; it does not become a pass when the fix\n              arrives.\n            </p>\n          </section>\n        </div>\n      </section>\n      <footer>\n        The wallet executes the exact reviewed function from Git. Evidence is\n        captured from the live engine, with recorded timestamps and revisions;\n        it is not a live status feed. Local previews do not move money.\n        <a id=\"rawLink\" href=\"/api/revisions\" target=\"_blank\" rel=\"noreferrer\"\n          >Inspect saved evidence</a\n        >\n      </footer>\n    </main>\n    <script type=\"module\" src=\"/client.mjs\"></script>\n  </body>\n</html>\n",
+          "end_line": 516,
+          "start_line": 1,
+          "evidence_id": "src-b08610bafa350676"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "038d5bdd8722d5de9832a3213c06bc36039d9fba4fa973478d65e8980c486955",
+          "path": "apps/wallet/money.mjs",
+          "content": "export function cents(value) {\n  if (!/^\\d{1,5}(\\.\\d{1,2})?$/.test(value.trim()))\n    throw Error(\"Enter a non-negative amount with at most two decimal places.\");\n  const [whole, part = \"\"] = value.trim().split(\".\");\n  const result = BigInt(whole) * 100n + BigInt(part.padEnd(2, \"0\"));\n  if (result > 1000000n) throw Error(\"Amounts must be at or below $10,000.00.\");\n  return result;\n}\nexport function purchaseInputs(balance, amount) {\n  const b = cents(balance),\n    a = cents(amount);\n  if (a > b)\n    throw Error(\"The purchase must be at or below the starting balance.\");\n  return [b, a];\n}\nexport function money(value) {\n  const n = value < 0n ? -value : value;\n  return `${value < 0n ? \"−\" : \"\"}$${n / 100n}.${String(n % 100n).padStart(2, \"0\")}`;\n}\n",
+          "end_line": 20,
+          "start_line": 1,
+          "evidence_id": "src-038d5bdd8722d5de"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "847c1dab1eec018a8a52bda49131362d5fbe70f4ad01868ae85a7fae21d9c0f2",
+          "path": "apps/wallet/server.mjs",
+          "content": "import { createServer } from \"node:http\";\nimport { readFileSync, existsSync } from \"node:fs\";\nimport { execFileSync } from \"node:child_process\";\nimport { createHash } from \"node:crypto\";\nimport { fileURLToPath } from \"node:url\";\nimport { resolve, dirname } from \"node:path\";\nimport ts from \"typescript\";\nconst root = resolve(dirname(fileURLToPath(import.meta.url)), \"../..\");\nconst sha256 = (s) => createHash(\"sha256\").update(s).digest(\"hex\");\nconst git = (args) =>\n  execFileSync(\"git\", args, { cwd: root, encoding: \"utf8\" }).trimEnd();\nfunction revisions() {\n  const result = [];\n  for (const phase of [\"bug\", \"fix\"]) {\n    const file = resolve(root, `docs/wallet/evidence/${phase}.json`);\n    if (!existsSync(file)) continue;\n    const saved = JSON.parse(readFileSync(file, \"utf8\"));\n    const b = saved.bundle;\n    const sha = b.snapshot.identity.head_sha;\n    if (!/^[a-f0-9]{40}$/.test(sha)) throw Error(\"Invalid recorded revision\");\n    const source = execFileSync(\"git\", [\"show\", `${sha}:demo/remaining.ts`], {\n      cwd: root,\n      encoding: \"utf8\",\n    });\n    const artifact = b.snapshot.sources.find(\n      (s) => s.path === \"demo/remaining.ts\",\n    );\n    if (\n      !artifact ||\n      artifact.hash !== sha256(source) ||\n      artifact.content !== source ||\n      b.verification.source_sha !== sha\n    )\n      throw Error(\"Recorded evidence does not match the Git source\");\n    result.push({\n      phase,\n      sha,\n      source,\n      bundle: b,\n      observed_at: saved.observed_at,\n      publication: saved.publication,\n      pr_url: saved.pr_url,\n      review_id: saved.review_id,\n    });\n  }\n  if (!result.length)\n    result.push({\n      phase: \"working\",\n      sha: git([\"rev-parse\", \"HEAD\"]),\n      source: readFileSync(resolve(root, \"demo/remaining.ts\"), \"utf8\"),\n      bundle: null,\n    });\n  return result;\n}\nexport function createWalletServer() {\n  return createServer((req, res) => {\n    const send = (status, type, body) => {\n      res.writeHead(status, {\n        \"content-type\": type,\n        \"cache-control\": \"no-store\",\n        \"content-security-policy\":\n          \"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\",\n        \"x-content-type-options\": \"nosniff\",\n      });\n      res.end(body);\n    };\n    try {\n      if (req.method !== \"GET\")\n        return send(405, \"text/plain\", \"Method not allowed\");\n      const path = new URL(req.url, \"http://localhost\").pathname;\n      const files = {\n        \"/\": \"index.html\",\n        \"/client.mjs\": \"client.mjs\",\n        \"/money.mjs\": \"money.mjs\",\n      };\n      if (files[path])\n        return send(\n          200,\n          path === \"/\" ? \"text/html; charset=utf-8\" : \"text/javascript\",\n          readFileSync(resolve(root, \"apps/wallet\", files[path])),\n        );\n      if (path === \"/api/revisions\")\n        return send(200, \"application/json\", JSON.stringify(revisions()));\n      const match = /^\\/revision\\/(bug|fix|working)\\.mjs$/.exec(path);\n      if (match) {\n        const revision = revisions().find((r) => r.phase === match[1]);\n        if (!revision) return send(404, \"text/plain\", \"Revision not recorded\");\n        // Compile the exact reviewed Git source; never substitute a second wallet implementation.\n        return send(\n          200,\n          \"text/javascript\",\n          ts.transpileModule(revision.source, {\n            compilerOptions: {\n              target: ts.ScriptTarget.ES2022,\n              module: ts.ModuleKind.ES2022,\n            },\n          }).outputText,\n        );\n      }\n      return send(404, \"text/plain\", \"Not found\");\n    } catch (error) {\n      console.error(error.message);\n      send(\n        503,\n        \"application/json\",\n        JSON.stringify({\n          error:\n            \"Evidence unavailable or source identity mismatch. Check the server log.\",\n        }),\n      );\n    }\n  });\n}\nif (\n  process.argv[1] &&\n  resolve(process.argv[1]) === fileURLToPath(import.meta.url)\n) {\n  const port = Number(process.env.WALLET_PORT ?? 4324);\n  createWalletServer().listen(port, \"127.0.0.1\", () =>\n    console.log(`Wallet PR demo: http://127.0.0.1:${port}`),\n  );\n}\n",
+          "end_line": 123,
+          "start_line": 1,
+          "evidence_id": "src-847c1dab1eec018a"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "0583cff396e7a38790e70e4b358f302e848f2658d6f5c809f863ca45235b8858",
+          "path": "apps/wallet/wallet.test.mjs",
+          "content": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { cents, money, purchaseInputs } from \"./money.mjs\";\nimport { createWalletServer } from \"./server.mjs\";\ntest(\"money parsing preserves exact cents and enforces contract inputs\", () => {\n  assert.equal(cents(\"0.29\"), 29n);\n  assert.equal(cents(\"10000.00\"), 1000000n);\n  assert.equal(money(-1n), \"−$0.01\");\n  assert.deepEqual(purchaseInputs(\"10.00\", \"10.00\"), [1000n, 1000n]);\n  for (const input of [\"-1\", \"1e2\", \"0.001\", \"10000.01\", \"NaN\", \"\"])\n    assert.throws(() => cents(input));\n  assert.throws(() => purchaseInputs(\"1.00\", \"1.01\"));\n});\ntest(\"wallet serves the exact reviewed source and rejects unknown routes\", async () => {\n  const server = createWalletServer();\n  await new Promise((r) => server.listen(0, \"127.0.0.1\", r));\n  try {\n    const base = `http://127.0.0.1:${server.address().port}`;\n    const response = await fetch(base + \"/api/revisions\");\n    assert.equal(response.status, 200);\n    const revisions = await response.json();\n    assert.ok(revisions.length);\n    for (const r of revisions) {\n      const code = await (\n        await fetch(`${base}/revision/${r.phase}.mjs`)\n      ).text();\n      const module = await import(\n        \"data:text/javascript;base64,\" + Buffer.from(code).toString(\"base64\")\n      );\n      assert.equal(typeof module.remaining, \"function\");\n      if (r.bundle?.verification.counterexample) {\n        const c = r.bundle.verification.counterexample;\n        assert.equal(\n          String(module.remaining(BigInt(c.balance), BigInt(c.amount))),\n          r.bundle.verification.replay.actual,\n        );\n      }\n    }\n    assert.equal((await fetch(base + \"/revision/arbitrary.mjs\")).status, 404);\n    assert.equal(\n      (await fetch(base + \"/api/revisions\", { method: \"POST\" })).status,\n      405,\n    );\n  } finally {\n    await new Promise((r) => server.close(r));\n  }\n});\n",
+          "end_line": 48,
+          "start_line": 1,
+          "evidence_id": "src-0583cff396e7a387"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "08ffb6786fc8d54057acebd7f22dde460e4326d5674ebdc8c7c3ff39dd361aaf",
+          "path": "docs/wallet/README.md",
+          "content": "# Pocket wallet: real PR walkthrough\n\nThis runnable wallet uses `demo/remaining.ts` for purchases. Amounts are whole bigint cents. The demo PR intentionally introduces an extra `1n` deduction, then restores exact subtraction in a separate commit. The unchanged trusted `config/demo-contract.json` requires `result = balance - amount` with `0 ≤ amount ≤ balance ≤ 1,000,000`.\n\n## Present the workflow\n\n```sh\nnpm ci\nnpm run wallet\n```\n\nOpen http://127.0.0.1:4324. Choose **Original change**, preview $3.00 from $10.00, and observe $6.99. Open **Review the finding** for the actual solver-generated counterexample (which may differ from the friendly $10/$3 example), recorded source replay, baseline, and contract hash. Open **Decide what happens next**, then **Inspect the fixed revision** to rerun the same purchase and see $7.00.\n\nBoth revisions execute their exact Git source through TypeScript transpilation, not a second hand-coded approximation. Saved evidence is checked against the source hash and Git revision before it is served. Clone with full history; shallow clones may lack the original bug commit. If evidence has not yet been captured, the wallet labels the working calculation unverified.\n\nThe browser displays captured real engine outcomes, not a continuously refreshed GitHub status. Source replay and whole-input verification are separate from the customer-facing local preview. The app has no payment integration or persistent account state; each preview starts from the entered balance. Input parsing, UI, and persistence are not covered by the scoped proof.\n\n## Capture the actual PR stages\n\nThe existing local engine and configured GitHub webhook perform the review and publish the advisory. After pushing each stage, capture its exact current PR head using the read-only local engine credential:\n\n```sh\nnode scripts/capture-wallet-evidence.mjs bug PR_NUMBER /private/path/.env.runtime\n# Push the correction to demo/remaining.ts, then:\nnode scripts/capture-wallet-evidence.mjs fix PR_NUMBER /private/path/.env.runtime\n```\n\nThe capture command waits for a completed, published review. It requires a verified baseline, confirmed source replay for the bug, and a verified fixed head. Files are written once so a later run cannot silently replace the recorded revisions. Credentials stay local and are never included in browser responses or evidence files.\n\nFor a new live performance, create a new `MichaelF/` branch and PR, push the buggy expression, wait for the webhook result, and push the fix without changing the contract. The committed evidence retains the original demonstration; write fresh captures to a separate directory or checkout rather than overwriting those records.\n\n## Checks\n\n`npm run wallet:test` checks exact money parsing, contract input boundaries, HTTP routes, and execution of saved counterexamples against the reviewed source. `npm run typecheck` checks the repository’s TypeScript. A verified fixed calculation does not constitute approval of the whole application.\n",
+          "end_line": 35,
+          "start_line": 1,
+          "evidence_id": "src-08ffb6786fc8d540"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "d333eb2cdbc53e2a59e7f0f09a21e9847179229db3422330268ae960e31df9f5",
+          "path": "package.json",
+          "content": "{\n  \"name\": \"scoped-pr-verification\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"tsx --test packages/*/*.test.ts apps/engine/*.test.ts apps/dashboard/*.test.ts tests/*.test.ts\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"start\": \"tsx apps/engine/main.ts\",\n    \"demo\": \"tsx eval/demo.ts\",\n    \"migrate\": \"tsx apps/engine/cli.ts migrate\",\n    \"reconcile\": \"tsx apps/engine/cli.ts reconcile\",\n    \"retry\": \"tsx apps/engine/cli.ts retry\",\n    \"dashboard\": \"tsx apps/dashboard/local.ts\",\n    \"dashboard:fixtures\": \"tsx apps/dashboard/local.ts --fixtures\",\n    \"dashboard:build\": \"esbuild apps/dashboard/worker.ts --bundle --format=esm --platform=browser --outfile=apps/dashboard/dist/server/index.js\",\n    \"local:demo\": \"node scripts/local-demo.mjs\",\n    \"test:postgres\": \"tsx --test apps/engine/*.test.ts tests/*.test.ts\",\n    \"format\": \"prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json\",\n    \"wallet\": \"node apps/wallet/server.mjs\",\n    \"wallet:test\": \"node --test apps/wallet/wallet.test.mjs\"\n  },\n  \"dependencies\": {\n    \"pg\": \"8.16.3\",\n    \"typescript\": \"5.9.3\",\n    \"z3-solver\": \"4.15.4\",\n    \"zod\": \"3.25.76\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^22.0.0\",\n    \"@types/pg\": \"^8.15.0\",\n    \"esbuild\": \"^0.28.2\",\n    \"prettier\": \"^3.10.1\",\n    \"tsx\": \"^4.20.0\"\n  }\n}\n",
+          "end_line": 37,
+          "start_line": 1,
+          "evidence_id": "src-d333eb2cdbc53e2a"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "1f425ee22d69bf724559cba4d4a923f29f05492201aba8e1184c7450706287d1",
+          "path": "scripts/capture-wallet-evidence.mjs",
+          "content": "import { readFileSync, mkdirSync, writeFileSync } from \"node:fs\";\nimport { execFileSync } from \"node:child_process\";\nimport { resolve, dirname } from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\nconst root = resolve(dirname(fileURLToPath(import.meta.url)), \"..\");\nconst [phase, number, credentials] = process.argv.slice(2);\nif (\n  ![\"bug\", \"fix\"].includes(phase) ||\n  !/^\\d+$/.test(number ?? \"\") ||\n  !credentials\n)\n  throw Error(\n    \"Usage: node scripts/capture-wallet-evidence.mjs bug|fix PR_NUMBER /private/path/.env.runtime\",\n  );\nconst destination = resolve(root, `docs/wallet/evidence/${phase}.json`);\nconst runtime = JSON.parse(readFileSync(credentials, \"utf8\"));\nconst gh = (args) =>\n  JSON.parse(execFileSync(\"gh\", args, { cwd: root, encoding: \"utf8\" }));\nconst pr = gh([\"pr\", \"view\", number, \"--json\", \"headRefOid,url\"]);\nconst repository = gh([\n  \"api\",\n  \"repos/f1shyfang/formal-verification-pr-workflow\",\n]);\nconst origin = process.env.ENGINE_URL ?? \"http://127.0.0.1:3000\";\nif (![\"localhost\", \"127.0.0.1\"].includes(new URL(origin).hostname))\n  throw Error(\"Capture credentials are restricted to the local engine\");\nasync function get(path) {\n  const r = await fetch(origin + path, {\n    headers: { authorization: `Bearer ${runtime.ENGINE_READ_TOKEN}` },\n  });\n  if (!r.ok) throw Error(`Engine returned ${r.status}`);\n  return r.json();\n}\nconst deadline = Date.now() + 180000;\nwhile (Date.now() < deadline) {\n  const list = await get(`/v1/reviews?repository_id=${repository.id}`);\n  const review = list.reviews.find(\n    (r) =>\n      Number(r.pr_number) === Number(number) &&\n      r.head_sha === pr.headRefOid &&\n      r.execution === \"completed\" &&\n      r.publication === \"published\",\n  );\n  if (review) {\n    const detail = await get(`/v1/reviews/${review.id}`),\n      b = detail.bundle;\n    const want = phase === \"bug\" ? \"violated\" : \"verified\";\n    if (\n      b?.verification.status !== want ||\n      (phase === \"bug\" && b.verification.replay.status !== \"confirmed\")\n    )\n      throw Error(\n        \"Unexpected verification outcome; inspect the engine before proceeding\",\n      );\n    if (b.baseline.status !== \"verified\")\n      throw Error(\"Baseline must verify under the same contract\");\n    mkdirSync(dirname(destination), { recursive: true });\n    // Exclusive write preserves the first captured immutable review for each phase.\n    writeFileSync(\n      destination,\n      JSON.stringify(\n        {\n          observed_at: new Date().toISOString(),\n          pr_url: pr.url,\n          review_id: review.id,\n          publication: detail.review.publication,\n          bundle: b,\n        },\n        null,\n        2,\n      ) + \"\\n\",\n      { flag: \"wx\" },\n    );\n    console.log(\n      JSON.stringify(\n        {\n          phase,\n          head: pr.headRefOid,\n          review_id: review.id,\n          status: b.verification.status,\n          replay: b.verification.replay,\n          counterexample: b.verification.counterexample,\n          baseline: b.baseline.status,\n          contract_hash: b.contract_hash,\n          publication: detail.review.publication,\n        },\n        null,\n        2,\n      ),\n    );\n    process.exit(0);\n  }\n  console.log(\"Waiting for real webhook review and advisory publication…\");\n  await new Promise((r) => setTimeout(r, 5000));\n}\nthrow Error(\n  \"No completed published review for the current PR head within 180 seconds\",\n);\n",
+          "end_line": 99,
+          "start_line": 1,
+          "evidence_id": "src-1f425ee22d69bf72"
+        },
+        {
+          "sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+          "hash": "75592525c0c4d477bc26d6d14aa187af1e6f64ff166f78d372d9f13cd975fd84",
+          "path": "demo/remaining.ts",
+          "content": "export function remaining(balance: bigint, amount: bigint): bigint {\n  return balance - amount;\n}\n",
+          "end_line": 4,
+          "start_line": 1,
+          "evidence_id": "src-75592525c0c4d477"
+        }
+      ],
+      "identity": {
+        "base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+        "head_sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+        "pr_number": 2,
+        "repository_id": 1456470319,
+        "merge_base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+        "head_repository_id": 1456470319
+      },
+      "repository": "f1shyfang/formal-verification-pr-workflow",
+      "changed_lines": [
+        {
+          "line": 1,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 2,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 3,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 4,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 5,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 6,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 7,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 8,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 9,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 10,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 11,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 12,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 13,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 14,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 15,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 16,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 17,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 18,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 19,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 20,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 21,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 22,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 23,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 24,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 25,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 26,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 27,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 28,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 29,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 30,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 31,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 32,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 33,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 34,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 35,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 36,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 37,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 38,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 39,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 40,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 41,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 42,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 43,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 44,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 45,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 46,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 47,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 48,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 49,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 50,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 51,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 52,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 53,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 54,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 55,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 56,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 57,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 58,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 59,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 60,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 61,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 62,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 63,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 64,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 65,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 66,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 67,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 68,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 69,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 70,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 71,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 72,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 73,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 74,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 75,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 76,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 77,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 78,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 79,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 80,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 81,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 82,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 83,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 84,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 85,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 86,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 87,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 88,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 89,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 90,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 91,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 92,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 93,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 94,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 95,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 96,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 97,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 98,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 99,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 100,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 101,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 102,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 103,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 104,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 105,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 106,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 107,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 108,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 109,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 110,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 111,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 112,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 113,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 114,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 115,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 116,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 117,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 118,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 119,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 120,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 121,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 122,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 123,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 124,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 125,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 126,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 127,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 128,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 129,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 130,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 131,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 132,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 133,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 134,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 135,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 136,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 137,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 138,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 139,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 140,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 141,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 142,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 143,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 144,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 145,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 146,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 147,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 148,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 149,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 150,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 151,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 152,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 153,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 154,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 155,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 156,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 157,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 158,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 159,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 160,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 161,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 162,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 163,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 164,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 165,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 166,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 167,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 168,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 169,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 170,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 171,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 172,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 173,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 174,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 175,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 176,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 177,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 178,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 179,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 180,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 181,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 182,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 183,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 184,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 185,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 186,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 187,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 188,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 189,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 190,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 191,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 192,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 193,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 194,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 195,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 196,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 197,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 198,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 199,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 200,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 201,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 202,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 203,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 204,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 205,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 206,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 207,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 208,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 209,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 210,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 211,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 212,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 213,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 214,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 215,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 216,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 217,
+          "path": "apps/wallet/client.mjs"
+        },
+        {
+          "line": 1,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 2,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 3,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 4,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 5,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 6,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 7,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 8,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 9,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 10,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 11,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 12,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 13,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 14,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 15,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 16,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 17,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 18,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 19,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 20,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 21,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 22,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 23,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 24,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 25,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 26,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 27,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 28,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 29,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 30,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 31,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 32,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 33,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 34,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 35,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 36,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 37,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 38,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 39,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 40,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 41,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 42,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 43,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 44,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 45,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 46,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 47,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 48,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 49,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 50,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 51,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 52,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 53,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 54,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 55,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 56,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 57,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 58,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 59,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 60,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 61,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 62,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 63,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 64,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 65,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 66,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 67,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 68,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 69,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 70,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 71,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 72,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 73,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 74,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 75,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 76,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 77,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 78,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 79,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 80,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 81,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 82,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 83,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 84,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 85,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 86,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 87,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 88,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 89,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 90,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 91,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 92,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 93,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 94,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 95,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 96,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 97,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 98,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 99,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 100,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 101,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 102,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 103,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 104,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 105,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 106,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 107,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 108,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 109,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 110,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 111,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 112,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 113,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 114,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 115,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 116,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 117,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 118,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 119,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 120,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 121,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 122,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 123,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 124,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 125,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 126,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 127,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 128,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 129,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 130,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 131,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 132,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 133,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 134,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 135,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 136,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 137,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 138,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 139,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 140,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 141,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 142,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 143,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 144,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 145,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 146,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 147,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 148,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 149,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 150,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 151,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 152,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 153,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 154,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 155,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 156,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 157,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 158,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 159,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 160,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 161,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 162,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 163,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 164,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 165,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 166,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 167,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 168,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 169,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 170,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 171,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 172,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 173,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 174,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 175,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 176,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 177,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 178,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 179,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 180,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 181,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 182,
+          "path": "apps/wallet/index.html"
+        },
+        {
+          "line": 183,
+          "path": "apps/wallet/index.html"
+        }
+      ],
+      "schema_version": "1",
+      "head_repository": "f1shyfang/formal-verification-pr-workflow",
+      "baseline_sources": [
+        {
+          "sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+          "hash": "8adcf1b5f960d401c98ffc81f1d9572fbe57b140bfdf5cb7656e591d7e187f09",
+          "path": "package.json",
+          "content": "{\n  \"name\": \"scoped-pr-verification\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"tsx --test packages/*/*.test.ts apps/engine/*.test.ts apps/dashboard/*.test.ts tests/*.test.ts\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"start\": \"tsx apps/engine/main.ts\",\n    \"demo\": \"tsx eval/demo.ts\",\n    \"migrate\": \"tsx apps/engine/cli.ts migrate\",\n    \"reconcile\": \"tsx apps/engine/cli.ts reconcile\",\n    \"retry\": \"tsx apps/engine/cli.ts retry\",\n    \"dashboard\": \"tsx apps/dashboard/local.ts\",\n    \"dashboard:fixtures\": \"tsx apps/dashboard/local.ts --fixtures\",\n    \"dashboard:build\": \"esbuild apps/dashboard/worker.ts --bundle --format=esm --platform=browser --outfile=apps/dashboard/dist/server/index.js\",\n    \"local:demo\": \"node scripts/local-demo.mjs\",\n    \"test:postgres\": \"tsx --test apps/engine/*.test.ts tests/*.test.ts\",\n    \"format\": \"prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json\"\n  },\n  \"dependencies\": {\n    \"pg\": \"8.16.3\",\n    \"typescript\": \"5.9.3\",\n    \"z3-solver\": \"4.15.4\",\n    \"zod\": \"3.25.76\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^22.0.0\",\n    \"@types/pg\": \"^8.15.0\",\n    \"esbuild\": \"^0.28.2\",\n    \"prettier\": \"^3.10.1\",\n    \"tsx\": \"^4.20.0\"\n  }\n}\n",
+          "end_line": 35,
+          "start_line": 1,
+          "evidence_id": "src-8adcf1b5f960d401"
+        },
+        {
+          "sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+          "hash": "75592525c0c4d477bc26d6d14aa187af1e6f64ff166f78d372d9f13cd975fd84",
+          "path": "demo/remaining.ts",
+          "content": "export function remaining(balance: bigint, amount: bigint): bigint {\n  return balance - amount;\n}\n",
+          "end_line": 4,
+          "start_line": 1,
+          "evidence_id": "src-75592525c0c4d477"
+        }
+      ]
+    },
+    "ai_review": {
+      "reason": "serialized model input exceeds byte budget",
+      "status": "incomplete",
+      "cost_usd": null,
+      "findings": [],
+      "model_id": "gpt-6-luna",
+      "omissions": [
+        "Diff capped at 400 added lines; total observed 1055",
+        "apps/wallet/client.mjs: merge-base source unavailable",
+        "apps/wallet/index.html: merge-base source unavailable",
+        "apps/wallet/money.mjs: merge-base source unavailable",
+        "apps/wallet/server.mjs: merge-base source unavailable",
+        "apps/wallet/wallet.test.mjs: merge-base source unavailable",
+        "docs/wallet/README.md: merge-base source unavailable",
+        "scripts/capture-wallet-evidence.mjs: merge-base source unavailable"
+      ],
+      "duration_ms": 3,
+      "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "execution": "completed",
+    "freshness": "current_as_of_check",
+    "created_at": "2026-11-13T12:59:24.335Z",
+    "regression": "holds_within_scope",
+    "ai_provider": "openai",
+    "explanation": {
+      "text": "Verification status: verified. Under the saved assumptions (balance is between 0 and 1,000,000, and amount is between 0 and balance), the result equals balance minus amount. Replay was not needed.",
+      "status": "complete",
+      "cost_usd": 0.00006740000000000001,
+      "duration_ms": 1760,
+      "input_tokens": 399,
+      "output_tokens": 55
+    },
+    "limitations": [
+      "Diff capped at 400 added lines; total observed 1055",
+      "apps/wallet/client.mjs: merge-base source unavailable",
+      "apps/wallet/index.html: merge-base source unavailable",
+      "apps/wallet/money.mjs: merge-base source unavailable",
+      "apps/wallet/server.mjs: merge-base source unavailable",
+      "apps/wallet/wallet.test.mjs: merge-base source unavailable",
+      "docs/wallet/README.md: merge-base source unavailable",
+      "scripts/capture-wallet-evidence.mjs: merge-base source unavailable"
+    ],
+    "publication": "pending",
+    "baseline_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+    "verification": {
+      "path": "demo/remaining.ts",
+      "query": "(declare-fun balance () Int)\n(declare-fun amount () Int)\n(assert (>= balance 0))\n(assert (<= balance 1000000))\n(assert (>= amount 0))\n(assert (<= amount 1000000))\n(assert (and (>= balance 0) (<= balance 1000000) (>= amount 0) (<= amount balance)))\n(assert (not (= (- balance amount) (- balance amount))))\n(model-add balance () Int 0)\n(model-add amount () Int 0)\n",
+      "replay": {
+        "status": "not_needed"
+      },
+      "status": "verified",
+      "function": "remaining",
+      "property": {
+        "op": "eq",
+        "args": [
+          {
+            "op": "var",
+            "name": "result"
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "var",
+                "name": "balance"
+              },
+              {
+                "op": "var",
+                "name": "amount"
+              }
+            ]
+          }
+        ]
+      },
+      "query_hash": "c46a93bbd456953e4a65f48addd64b2e6fd09263f310e146a91a71f35d802ea0",
+      "source_sha": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+      "assumptions": {
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "ge",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "balance"
+                    },
+                    {
+                      "op": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "op": "le",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "balance"
+                    },
+                    {
+                      "op": "int",
+                      "value": "1000000"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "ge",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "amount"
+                    },
+                    {
+                      "op": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "op": "le",
+                  "args": [
+                    {
+                      "op": "var",
+                      "name": "amount"
+                    },
+                    {
+                      "op": "var",
+                      "name": "balance"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "parameters": [
+          {
+            "max": "1000000",
+            "min": "0",
+            "name": "balance",
+            "sort": "bigint"
+          },
+          {
+            "max": "1000000",
+            "min": "0",
+            "name": "amount",
+            "sort": "bigint"
+          }
+        ]
+      },
+      "duration_ms": 4729,
+      "source_hash": "75592525c0c4d477bc26d6d14aa187af1e6f64ff166f78d372d9f13cd975fd84",
+      "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+      "solver_result": "unsat",
+      "schema_version": "1",
+      "solver_version": "z3-solver 4.15.4",
+      "translator_version": "strict-ts-bigint-1"
+    },
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "schema_version": "1",
+    "last_checked_at": "2026-11-13T12:59:24.335Z"
+  }
+}

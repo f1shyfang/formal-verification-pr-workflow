@@ -140,6 +140,9 @@
         grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
         gap: 32px;
       }
+      .workspace > section {
+        min-width: 0;
+      }
       .wallet {
         border: 1px solid var(--line);
         background: #fffdf7;
@@ -314,6 +317,7 @@
     <header>
       <span class="brand">Pocket / Pull requests</span
       ><span class="muted">Live wallet calculation · Saved PR evidence</span>
+      <a id="prLink" target="_blank" rel="noreferrer" hidden>Open real PR</a>
     </header>
     <main>
       <h1>Deduct purchases from the wallet balance</h1>
@@ -471,7 +475,11 @@
               </table>
             </div>
             <p id="attribution"></p>
-            <button id="showDecision">See reviewer action</button>
+            <div class="actions">
+              <button id="replayInput" hidden>
+                Try the solver’s failing input</button
+              ><button id="showDecision">See reviewer action</button>
+            </div>
           </section>
         </div>
       </section>
