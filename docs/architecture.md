@@ -15,3 +15,5 @@ The dashboard is a server-backed Worker with a read-only engine token. Hosted id
 The trusted computing base includes the parser/translator, concrete contract evaluator, OS isolation, Z3 and its runtime. There is no independent proof-certificate checker. This MVP never establishes whole-PR safety or caller correctness.
 
 Replay agreement compares the translated function output with the independently executed source output. Matching values confirm that translation and execution agree for the input; the approved postcondition can still be false. Model explanations receive those roles explicitly alongside the deterministic counterexample validation, and comments use the same labels.
+
+Real webhook intake uses a durable discovery inbox: authenticated normalized work is committed before acknowledgement, then a fenced worker fetches exact revisions and creates the review. A separate webhook-only gateway and temporary HTTPS tunnel provide ingress while the engine and scoped read API remain on loopback.

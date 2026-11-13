@@ -1,0 +1,80 @@
+{
+  "observed_at": "2026-11-13T11:56:23.810Z",
+  "provenance": "Real git push -> GitHub pull_request/synchronize webhook -> HTTPS tunnel -> durable local inbox -> local snapshot/solver/OpenAI worker -> existing GitHub summary; no operator-signed delivery or reconciliation CLI used for this run",
+  "repository": "f1shyfang/formal-verification-pr-workflow",
+  "webhook": {
+    "id": 711289619,
+    "events": ["pull_request"],
+    "public_url": "https://messenger-genre-lock-seen.trycloudflare.com/webhooks/github",
+    "tls_verification": true,
+    "secret_configured": true
+  },
+  "delivery": {
+    "id": "3853811666466652160",
+    "guid": "0dad4a60-df59-11f1-8b8d-e628d5d89d57",
+    "event": "pull_request",
+    "action": "synchronize",
+    "status": "OK",
+    "status_code": 202,
+    "duration": 0.54,
+    "delivered_at": "2026-11-13T11:55:01.695Z",
+    "redelivery": false
+  },
+  "review": {
+    "id": "04dd46a1a703bf0d03fd26b589d1743c3f28d6970ca8c2431028dc76aadc9282",
+    "head_sha": "fdc67131c5add7eadec171f3715d17336f85ec98",
+    "received_at": "2026-11-13T11:55:01.484Z",
+    "created_at": "2026-11-13T11:55:05.270Z",
+    "intake_state": "completed",
+    "execution": "completed",
+    "publication": "published",
+    "baseline": "verified",
+    "verification": "verified",
+    "ai_review": "complete",
+    "ai_findings": [],
+    "explanation": "complete",
+    "model": "gpt-6-luna",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "estimated_cost_usd": 0.0001646,
+    "receipt_to_publication_ms": 12958
+  },
+  "publication": {
+    "comment_id": 6851133726,
+    "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "summary_count": 1,
+    "head_sha_present": true
+  },
+  "public_access": {
+    "read_api_status": 404,
+    "unsigned_webhook_status": 401
+  },
+  "cumulative_usage": {
+    "reviews": 5,
+    "estimated_cost_usd": 0.0009935,
+    "reservations": 10,
+    "reserved_usd": 0.0125985,
+    "session_cap_usd": 0.5,
+    "user_ceiling_usd": 3
+  },
+  "lifecycle": "Temporary Quick Tunnel requires the Mac awake and both local services running. Restarting npm run webhook:local updates the same managed hook to its new URL; graceful stop deactivates it.",
+  "redelivery": {
+    "attempts": [
+      {
+        "id": "3853812042571972608",
+        "guid": "0dad4a60-df59-11f1-8b8d-e628d5d89d57",
+        "event": "pull_request",
+        "action": "synchronize",
+        "status": "OK",
+        "status_code": 202,
+        "duration": 0.48,
+        "delivered_at": "2026-11-13T11:57:56.841Z",
+        "redelivery": true
+      }
+    ],
+    "same_guid": true,
+    "accepted_without_new_review": true,
+    "model_reservations_before": 10,
+    "model_reservations_after": 10
+  },
+  "tests_passed": 42
+}

@@ -21,13 +21,15 @@ export class Store {
   }
   async migrate() {
     const fs = await import("node:fs/promises");
-    await this.pool.query(
-      await fs.readFile(
-        new URL("../../db/001_initial.sql", import.meta.url),
-        "utf8",
-      ),
-    );
+    const directory = new URL("../../db/", import.meta.url);
+    for (const file of (await fs.readdir(directory))
+      .filter((x) => /^\d+.*\.sql$/.test(x))
+      .sort())
+      await this.pool.query(
+        await fs.readFile(new URL(file, directory), "utf8"),
+      );
   }
+
   async delivery(repositoryId: number, deliveryId: string) {
     return (
       (
@@ -49,10 +51,18 @@ export class Store {
     },
     review?: Omit<Job, "fence">,
     artifact?: unknown,
+    intake?: { repository_id: number; delivery_id: string; fence: number },
   ) {
     const c = await this.pool.connect();
     try {
       await c.query("BEGIN");
+      if (intake) {
+        const active = await c.query(
+          `SELECT delivery_id FROM webhook_inbox WHERE repository_id=$1 AND delivery_id=$2 AND fence=$3 AND state='running' AND lease_until>now() FOR UPDATE`,
+          [intake.repository_id, intake.delivery_id, intake.fence],
+        );
+        if (!active.rowCount) throw new Error("stale webhook intake fence");
+      }
       const ins = await c.query(
         `INSERT INTO deliveries(repository_id,delivery_id,payload_hash,event,action,pr_number) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(repository_id,delivery_id) DO NOTHING RETURNING id`,
         [

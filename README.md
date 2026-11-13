@@ -52,7 +52,7 @@ The engine exposes:
 - `GET /v1/reviews/{id}`: scoped detail, immutable artifacts and latest bundle.
 - `GET /healthz`: minimal health response.
 
-A local engine has no public GitHub webhook URL. Use the reconciliation CLI to fetch current real PR revisions, or forward authenticated deliveries over a separately configured secure development ingress. A manually signed local delivery tests the handler but is not proof of GitHub webhook delivery.
+For real automatic GitHub deliveries, keep the local engine running and start `npm run webhook:local` in a second terminal. It configures a signed repository webhook through a temporary HTTPS tunnel that exposes only the webhook endpoint. [Webhook setup and lifecycle](docs/webhooks.md) describes restart, shutdown and recovery. The read API and dashboard stay local. The real push-to-review path and GitHub redelivery have been exercised; a manually signed local delivery remains a separate handler test.
 
 ```sh
 node --env-file=.env.local --import tsx apps/engine/cli.ts reconcile

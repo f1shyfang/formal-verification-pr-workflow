@@ -1,9 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 import { verifyGitHubSignature } from "../../packages/github/index.js";
-import { GitHubClient } from "../../packages/github/index.js";
 import { Store } from "./store.js";
-import { acceptPR } from "./orchestrator.js";
+import { enqueueWebhook } from "./webhook-inbox.js";
 const json = (res: any, status: number, data: unknown) => {
   res.writeHead(status, {
     "content-type": "application/json",
@@ -60,23 +59,18 @@ export function startServer(store: Store) {
           ["opened", "reopened", "synchronize", "edited"].includes(action) &&
           payload.pull_request?.number
         ) {
-          const ghToken = process.env.GITHUB_TOKEN;
-          if (!ghToken)
-            return json(res, 503, {
-              error: "GitHub read credential unavailable",
-            });
-          const result = await acceptPR(
-            store,
-            allowed,
-            delivery,
-            createHash("sha256").update(raw).digest("hex"),
+          const pr = Number(payload.pull_request.number);
+          if (!Number.isSafeInteger(pr) || pr < 1 || delivery.length > 200)
+            return json(res, 400, { error: "invalid PR identity" });
+          const result = await enqueueWebhook(store.pool, {
+            repository_id: allowed,
+            delivery_id: delivery,
+            payload_hash: createHash("sha256").update(raw).digest("hex"),
             event,
             action,
-            Number(payload.pull_request.number),
-            config,
-            new GitHubClient({ token: ghToken }),
-            process.env.APPROVED_CONTRACT_TARGET,
-          );
+            pr_number: pr,
+            configuration_hash: config,
+          });
           return json(res, 202, result);
         }
         const result = await store.acceptDelivery({

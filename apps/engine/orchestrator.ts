@@ -1,3 +1,4 @@
+import { processNextWebhook } from "./webhook-inbox.js";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import {
@@ -468,9 +469,10 @@ export async function runLoops(
 ) {
   while (!signal.aborted) {
     try {
+      const intake = await processNextWebhook(store, adapters);
       const did = await processNext(store, adapters);
       await publishPending(store, gh, repository, adapters);
-      if (!did) await new Promise((r) => setTimeout(r, 1000));
+      if (!did && !intake) await new Promise((r) => setTimeout(r, 1000));
     } catch {
       await new Promise((r) => setTimeout(r, 1000));
     }

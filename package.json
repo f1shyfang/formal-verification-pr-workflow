@@ -16,7 +16,8 @@
     "dashboard:build": "esbuild apps/dashboard/worker.ts --bundle --format=esm --platform=browser --outfile=apps/dashboard/dist/server/index.js",
     "local:demo": "node scripts/local-demo.mjs",
     "test:postgres": "tsx --test apps/engine/*.test.ts tests/*.test.ts",
-    "format": "prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json"
+    "format": "prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json",
+    "webhook:local": "node scripts/live-webhook.mjs"
   },
   "dependencies": {
     "pg": "8.16.3",
