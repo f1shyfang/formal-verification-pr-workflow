@@ -32,7 +32,7 @@ const state = {
   mobileList: false,
   split: true,
   compare: '',
-  solverDifferencesOnly: false,
+  differencesOnly: false,
   queue: false,
   search: '',
   filter: 'All',
@@ -45,6 +45,36 @@ const state = {
   queueSignature: '',
   views: new Map()
 };
+const comparisonPreferenceKey = () => 'pr-review.workspace.v1' + (state.fixture ? '.fixture' : '');
+const validRevision = id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id);
+const reviewTabs = ['Findings','Changes','Contract','Run details'];
+function saveWorkspace() {
+  const saved = {review: state.selected, compare: state.compare, differencesOnly: state.differencesOnly, tab: state.tab};
+  try { globalThis.localStorage?.setItem(comparisonPreferenceKey(), JSON.stringify(saved)); } catch {}
+  try {
+    if (!globalThis.location?.href || !globalThis.history) return;
+    const url = new URL(globalThis.location.href);
+    if(validRevision(state.selected)) url.searchParams.set('review',state.selected);
+    if(validRevision(state.compare) && state.compare !== state.selected) url.searchParams.set('compare',state.compare);
+    else url.searchParams.delete('compare');
+    url.searchParams.set('differences', state.differencesOnly ? '1' : '0');
+    url.searchParams.set('view',state.tab);
+    globalThis.history.replaceState(null,'',url);
+  } catch {}
+}
+function restoreWorkspace(params) {
+  let saved = {};
+  try { const parsed=JSON.parse(globalThis.localStorage?.getItem(comparisonPreferenceKey()) ?? '{}'); if(parsed && typeof parsed==='object') saved=parsed; } catch {}
+  const explicit = validRevision(params.get('review'));
+  state.selected = explicit ? params.get('review') : validRevision(saved.review) ? saved.review : state.rows[0]?.id ?? null;
+  const compare = params.has('compare') ? params.get('compare') : explicit ? '' : saved.compare;
+  state.compare = validRevision(compare) && compare !== state.selected ? compare : '';
+  state.differencesOnly = params.has('differences') ? params.get('differences') === '1' : saved.differencesOnly === true;
+  const tab = params.get('view') ?? (explicit ? null : saved.tab);
+  state.tab = reviewTabs.includes(tab) ? tab : state.compare ? 'Changes' : 'Findings';
+  if(params.get('finding')==='ai') state.finding='ai:summary';
+  state.queue = !state.selected;
+}
 const human = (value) => String(value ?? 'Not recorded').replaceAll('_', ' ');
 const short = (value) => (value ? String(value).slice(0, 10) : 'Not recorded');
 const time = (value) =>
@@ -236,6 +266,7 @@ function switchTab(tab) {
   if (state.tab === 'Findings') state.findingFile = state.file;
   if (tab === 'Findings' && state.findingFile) state.file = state.findingFile;
   state.tab = tab;
+  saveWorkspace();
   state.focus = false;
   render();
   app.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
@@ -591,7 +622,7 @@ function comparisonPicker(page) {
     const option = el('option', item.label); option.value = item.id; select.append(option);
   }
   select.value = state.compare;
-  select.onchange = async () => {state.compare = select.value; state.signature = ''; render(); await refresh();};
+  select.onchange = async () => {state.compare = select.value; saveWorkspace(); state.signature = ''; render(); await refresh();};
   label.append(select);
   page.append(label);
 }
@@ -611,13 +642,6 @@ function solverComparison(parent, before, after, left, right) {
   const changed = rows.filter(r => r.changed);
   const s = section(parent, 'Solver evidence · side by side');
   s.id = 'solver-comparison';
-  const filter = el('label', undefined, 'solver-differences-toggle');
-  const checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = state.solverDifferencesOnly;
-  checkbox.setAttribute('aria-controls', 'solver-evidence-table');
-  filter.append(checkbox, el('span', 'Differences only'));
-  const count = el('span', undefined, 'muted'); count.setAttribute('role', 'status');
-  filter.append(count); s.append(filter);
-
   s.append(el('p', changed.length ? 'Changed fields: ' + changed.map(r => r.key).join(', ') + '. Highlighted below.' : 'All recorded solver evidence is identical.', 'notice-inline'));
   const t = table(s, ['Recorded field', left, right], []);
   t.id = 'solver-evidence-table';
@@ -631,12 +655,45 @@ function solverComparison(parent, before, after, left, right) {
     body.append(tr);
   }
   const applyFilter = () => {
-    for (const row of body.children) row.hidden = state.solverDifferencesOnly && !row.classList.contains('evidence-changed');
-    count.textContent = ' · ' + (state.solverDifferencesOnly ? changed.length : rows.length) + ' of ' + rows.length + ' fields shown';
-    t.hidden = state.solverDifferencesOnly && changed.length === 0;
+    for (const row of body.children) row.hidden = state.differencesOnly && !row.classList.contains('evidence-changed');
+
+    t.hidden = state.differencesOnly && changed.length === 0;
   };
-  checkbox.onchange = () => { state.solverDifferencesOnly = checkbox.checked; applyFilter(); };
+
   applyFilter();
+}
+function sourceChanged(before, after) {
+  return !before || !after || before.media_type !== after.media_type || before.content !== after.content;
+}
+function changedCodeLines(before, after) {
+  const a = before ? before.content.split('\n') : [], b = after ? after.content.split('\n') : [];
+  let start=0, endA=a.length, endB=b.length;
+  while(start<endA && start<endB && a[start]===b[start]) start++;
+  while(endA>start && endB>start && a[endA-1]===b[endB-1]) {endA--;endB--;}
+  const rows=[];
+  const add=(side,i)=>rows.push({side,line:i+((side==='before'?before:after)?.start_line ?? 1),text:(side==='before'?a:b)[i]});
+  const n=endA-start,m=endB-start;
+  if(n*m>4000000) {
+    for(let i=start;i<endA;i++) add('before',i);
+    for(let j=start;j<endB;j++) add('after',j);
+    return {rows,coarse:true};
+  }
+  const dp=Array.from({length:n+1},()=>new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j]=a[start+i]===b[start+j]?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0;
+  while(i<n || j<m) {
+    if(i<n && j<m && a[start+i]===b[start+j]) {i++;j++;}
+    else if(i<n && (j===m || dp[i+1][j]>=dp[i][j+1])) add('before',start+i++);
+    else add('after',start+j++);
+  }
+  return {rows,coarse:false};
+}
+function comparisonFilter(page) {
+  const label=el('label',undefined,'solver-differences-toggle');
+  const checkbox=el('input');checkbox.type='checkbox';checkbox.id='comparison-differences-only';checkbox.checked=state.differencesOnly;
+  label.append(checkbox,el('span','Differences only'),el('span','Solver evidence, AI findings, and code','muted'));
+  checkbox.onchange=()=>{state.differencesOnly=checkbox.checked;saveWorkspace();remember();render();$('#comparison-differences-only')?.focus();};
+  page.append(label);
 }
 function compareReviews(page, before, data) {
   if (!data?.bundle) {
@@ -645,6 +702,7 @@ function compareReviews(page, before, data) {
   }
   const after = data.bundle;
   const left = short(before.snapshot.identity.head_sha), right = short(after.snapshot.identity.head_sha);
+  comparisonFilter(page);
   const summary = section(page, left + ' → ' + right);
   const comparisonTable = table(summary, ['Evidence', left, right], [
     ['Solver outcome', outcome(before.verification)[0], outcome(after.verification)[0]],
@@ -662,6 +720,7 @@ function compareReviews(page, before, data) {
   ]);
   for (const row of comparisonTable.querySelectorAll('tbody tr')) {
     if (row.children[1].textContent !== row.children[2].textContent) {row.classList.add('evidence-changed'); row.children[0].append(el('span', ' · Changed'));}
+    row.hidden = state.differencesOnly && !row.classList.contains('evidence-changed');
   }
   if (before.verification.contract_hash !== after.verification.contract_hash || before.verification.solver_version !== after.verification.solver_version || before.verification.translator_version !== after.verification.translator_version)
     summary.append(el('p', 'Solver configurations differ; these outcomes do not establish a regression.', 'notice-inline'));
@@ -670,20 +729,34 @@ function compareReviews(page, before, data) {
   if (['queued','running'].includes(data.review.execution)) summary.append(el('p', 'Comparison run is in progress. Showing its previous completed evidence.', 'notice-inline'));
   solverComparison(page, before.verification, after.verification, left, right);
   const findings = section(page, 'AI finding changes');
-  const changes = findingChanges(before.ai_review, after.ai_review);
-  if (!changes.length) findings.append(el('p', 'Neither run reported AI findings.'));
+  const changes = findingChanges(before.ai_review, after.ai_review).filter(c => !state.differencesOnly || c.status !== 'Unchanged');
+  if (!changes.length) findings.append(el('p', state.differencesOnly ? 'No AI finding differences.' : 'Neither run reported AI findings.'));
   else for (const change of changes) {
     const f = change.after ?? change.before;
     const item = section(findings, change.status + ' · ' + f.path);
     table(item, ['Finding', left, right], ['line','severity','trigger','expected','actual','explanation'].map(key => [human(key), change.before?.[key] ?? 'Not reported', change.after?.[key] ?? 'Not reported']));
   }
   if (changes.some(c => c.status === 'No longer reported')) findings.append(el('p', 'No longer reported means absent from the later AI output; it does not prove a fix.', 'muted'));
-  const paths = [...new Set([...before.snapshot.sources, ...after.snapshot.sources].map(s => s.path))];
+  const allPaths = [...new Set([...before.snapshot.sources, ...after.snapshot.sources].map(s => s.path))];
+  const paths = allPaths.filter(path => !state.differencesOnly || sourceChanged(before.snapshot.sources.find(s=>s.path===path),after.snapshot.sources.find(s=>s.path===path)));
+  if (!paths.length) {page.append(el('p','No code or image differences in the recorded snapshots.','notice-inline'));app.append(page);return;}
   const files = el('label', undefined, 'source-toolbar'); files.append(el('span', 'Compare file'));
   const select = el('select'); select.setAttribute('aria-label', 'Compare file');
   for (const path of paths) {const o=el('option',path);o.value=path;select.append(o);}
   if (!paths.includes(state.file)) state.file = paths[0] ?? '';
   select.value=state.file;select.onchange=()=>{state.file=select.value;render();};files.append(select);page.append(files);
+  const oldSource=before.snapshot.sources.find(s=>s.path===state.file),newSource=after.snapshot.sources.find(s=>s.path===state.file);
+  if(state.differencesOnly && !oldSource?.media_type && !newSource?.media_type) {
+    const diff=changedCodeLines(oldSource,newSource);
+    const t=table(page,[left+' · '+state.file,right+' · '+state.file],[]);
+    for(const row of diff.rows) {
+      const tr=el('tr');
+      for(const side of ['before','after']) {const td=el('td');if(side===row.side){td.className=side==='before'?'code-removed':'code-added';td.append(el('pre',(side==='before'?'− ':'+ ')+row.line+'  '+row.text));}tr.append(td);}
+      t.querySelector('tbody').append(tr);
+    }
+    if(diff.coarse) page.append(el('p','Large changed region shown as a replacement; matching lines inside that region are retained.','muted'));
+    app.append(page);return;
+  }
   const grid=el('div',undefined,'comparison-grid');
   for(const [label,b] of [[left,before],[right,after]]) {
     const pane=el('section',undefined,'source-region');pane.append(el('h2',label+' · '+state.file,'pane-heading'));
@@ -1442,10 +1515,12 @@ async function selectReview(id) {
     const url = new URL(globalThis.location.href);
     url.searchParams.set('review', id);
     url.searchParams.delete('finding');
+    url.searchParams.delete('compare');
     globalThis.history.replaceState(null, '', url);
   }
   state.queue = false;
   state.tab = 'Findings';
+  saveWorkspace();
   state.finding = 'solver';
   state.file = '';
   state.findingFile = '';
@@ -1467,12 +1542,8 @@ async function refresh() {
     if (!state.initialized) {
       state.initialized = true;
       const params = new URLSearchParams(globalThis.location?.search ?? '');
-      const requested = params.get('review');
-      state.selected = requested && /^[a-f0-9]{64}$/.test(requested) ? requested : state.rows[0]?.id ?? null;
-      if (params.get('finding') === 'ai') state.finding = 'ai:summary';
-      const compare = params.get('compare');
-      if (compare && /^[a-f0-9]{64}$/.test(compare) && compare !== state.selected) { state.compare = compare; state.tab = 'Changes'; }
-      state.queue = !state.selected;
+      restoreWorkspace(params);
+      saveWorkspace();
     }
     const id = state.selected;
     let data = null;

@@ -298,3 +298,32 @@ test('solver evidence comparison highlights changed and missing fields without k
   read(`globalThis.rows=solverEvidenceRows({status:'verified',source_sha:'old',duration_ms:100,assumptions:{a:1,b:2},reason:null},{status:'verified',source_sha:'new',duration_ms:200,assumptions:{b:2,a:1},query:'unsat'});`);
   assert.equal(read("rows.filter(r=>r.changed).map(r=>r.key).join(',')"),'source_sha,duration_ms,reason,query');
 });
+
+test('code differences ignore shifted matching lines and preserve original anchors',()=>{
+ const {read}=runtime();
+ read(String.raw`globalThis.diff=changedCodeLines({content:'a\nb\nc\nd',start_line:10},{content:'x\na\nc\nd\ny',start_line:1});`);
+ assert.equal(read("diff.rows.map(r=>r.side+':'+r.line+':'+r.text).join('|')"),'after:1:x|before:11:b|after:5:y');
+ assert.equal(read("changedCodeLines({content:'same'}, {content:'same'}).rows.length"),0);
+ assert.equal(read("changedCodeLines(undefined,{content:'new',start_line:1}).rows[0].side"),'after');
+ assert.equal(read("changedCodeLines({content:'old',start_line:1},undefined).rows[0].side"),'before');
+ assert.equal(read("sourceChanged({content:'same',sha:'old'}, {content:'same',sha:'new'})"),false);
+});
+
+test('workspace preferences restore revisions, filter and view; explicit links override stored revisions',()=>{
+ const {context,read}=runtime(); const saved=new Map<string,string>();
+ context.localStorage={getItem:(k:string)=>saved.get(k)??null,setItem:(k:string,v:string)=>saved.set(k,v)};
+ read("state.selected='a'.repeat(64);state.compare='b'.repeat(64);state.differencesOnly=true;state.tab='Changes';saveWorkspace();state.selected=null;state.compare='';state.differencesOnly=false;restoreWorkspace(new URLSearchParams());");
+ assert.equal(read('state.selected'),'a'.repeat(64));assert.equal(read('state.compare'),'b'.repeat(64));assert.equal(read('state.differencesOnly'),true);assert.equal(read('state.tab'),'Changes');
+ read("restoreWorkspace(new URLSearchParams('review='+ 'c'.repeat(64)+'&compare='+ 'd'.repeat(64)+'&differences=0'))");
+ assert.equal(read('state.selected'),'c'.repeat(64));assert.equal(read('state.compare'),'d'.repeat(64));assert.equal(read('state.differencesOnly'),false);
+ read("restoreWorkspace(new URLSearchParams('review='+ 'c'.repeat(64)))");assert.equal(read('state.compare'),'');
+ context.localStorage={getItem:()=>{throw Error('blocked')},setItem:()=>{throw Error('blocked')}};
+ assert.doesNotThrow(()=>read('saveWorkspace();restoreWorkspace(new URLSearchParams())'));
+});
+
+test('workspace URL clears stale comparisons and records filter state',()=>{
+ const {context,read}=runtime();context.URL=URL;context.location={href:'http://localhost/?compare='+ 'b'.repeat(64)};
+ let written='';context.history={replaceState:(_a:unknown,_b:unknown,url:URL)=>{written=String(url)}};
+ read("state.selected='a'.repeat(64);state.compare='';state.differencesOnly=true;saveWorkspace()");
+ const url=new URL(written);assert.equal(url.searchParams.has('compare'),false);assert.equal(url.searchParams.get('differences'),'1');assert.equal(url.searchParams.get('review'),'a'.repeat(64));
+});
