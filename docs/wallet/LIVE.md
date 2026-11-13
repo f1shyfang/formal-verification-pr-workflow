@@ -58,3 +58,5 @@ Run state and captured results live under ignored `artifacts/wallet-live/runs/<i
 - Five focused tests and TypeScript checking passed. The browser showed pending status, automatic transition to the new revision, the final verified result, and a mobile layout without page overflow.
 
 The active run’s raw results remain under `artifacts/wallet-live/runs/20261113-131700981-b6407a/`. Earlier sessions remain in their own run directories. The original zero-diff rehearsal is preserved as PR #3; the retained session note addresses that presentation edge case.
+
+The browser buttons were also exercised end to end on [PR #5](https://github.com/f1shyfang/formal-verification-pr-workflow/pull/5): **Reset demo** created the PR, the source-confirmed failure enabled **Push fix**, and clicking it produced a verified result with a published advisory. Both operations were initiated in the app. Six focused tests cover the workflow and browser-action authorization, stale-run rejection, duplicate requests, phase gating, and recoverable command errors; TypeScript checking passed.

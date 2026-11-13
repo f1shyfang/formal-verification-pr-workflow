@@ -333,7 +333,12 @@ async function refresh() {
     const latest = next.at(-1).sha;
     const signature = JSON.stringify([
       live ? data.run.id : "saved",
-      next.map((r) => [r.sha, r.review_id, r.bundle?.verification.status]),
+      next.map((r) => [
+        r.sha,
+        r.pr_url,
+        r.review_id,
+        r.bundle?.verification.status,
+      ]),
     ]);
     if (signature === evidenceSignature) return;
     evidenceSignature = signature;
