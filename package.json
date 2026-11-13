@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "quokkas": "tsx apps/quokkas/local.ts",
     "test": "tsx --test packages/*/*.test.ts apps/engine/*.test.ts apps/dashboard/*.test.ts tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "start": "tsx apps/engine/main.ts",
@@ -13,11 +14,13 @@
     "retry": "tsx apps/engine/cli.ts retry",
     "dashboard": "tsx apps/dashboard/local.ts",
     "dashboard:fixtures": "tsx apps/dashboard/local.ts --fixtures",
+    "signin": "node scripts/signin.mjs",
     "dashboard:build": "esbuild apps/dashboard/worker.ts --bundle --format=esm --platform=browser --outfile=apps/dashboard/dist/server/index.js",
     "local:demo": "node scripts/local-demo.mjs",
     "test:postgres": "tsx --test apps/engine/*.test.ts tests/*.test.ts",
     "format": "prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json",
-    "webhook:local": "node scripts/live-webhook.mjs"
+    "webhook:local": "node scripts/live-webhook.mjs",
+    "dashboard:live": "node scripts/dashboard-live.mjs"
   },
   "dependencies": {
     "pg": "8.16.3",

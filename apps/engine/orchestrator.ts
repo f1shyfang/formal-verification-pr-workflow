@@ -147,6 +147,7 @@ export async function processNext(
       duration_ms: 0,
       reason: why,
     });
+    await store.progress(job, "solver", "running");
     const [verification, baseline] = await Promise.all([
       source
         ? a.verify(source, contract)
@@ -161,6 +162,8 @@ export async function processNext(
             unsupported("approved contract source absent at merge base"),
           ),
     ]);
+    await store.progress(job, "solver", verification.status);
+    await store.progress(job, "ai", "running");
     let ai: any, explanation: any;
     try {
       ai = await a.review(snapshot, `${job.id}:${job.fence}`);
@@ -178,6 +181,8 @@ export async function processNext(
         reason: String(e),
       };
     }
+    await store.progress(job, "ai", ai.status);
+    await store.progress(job, "explanation", "running");
     try {
       explanation = await a.explain(
         snapshot,
@@ -195,6 +200,7 @@ export async function processNext(
         cost_usd: null,
       };
     }
+    await store.progress(job, "explanation", explanation.status);
     const bundle = {
       schema_version: "1",
       id: job.id,
@@ -377,6 +383,16 @@ export async function loadAdapters(store: Store) {
           ...rc,
           executionId,
           reserveBudget: (r) => reserveModelBudget(store, executionId, r),
+          onBatch: async (completed, total) => {
+            const fence = executionId.slice(executionId.lastIndexOf(":") + 1);
+            const id = executionId.slice(0, executionId.lastIndexOf(":"));
+            await store.progress(
+              { id, fence: Number(fence) } as import("./store.js").Job,
+              "ai",
+              "running",
+              { completed, total },
+            );
+          },
         }),
       explain: (
         s: ReviewSnapshot,

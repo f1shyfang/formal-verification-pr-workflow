@@ -132,9 +132,20 @@ export class Store {
       `UPDATE reviews SET execution='failed',lease_until=NULL,updated_at=now() WHERE execution='running' AND lease_until<now() AND attempt_count>=retry_limit`,
     );
     const r = await this.pool.query(
-      `WITH candidate AS (SELECT id FROM reviews WHERE next_attempt_at<=now() AND (execution='queued' OR (execution='running' AND lease_until<now())) AND attempt_count<retry_limit ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE reviews SET execution='running',attempt_count=attempt_count+1,fence=fence+1,lease_until=now()+interval '90 seconds',updated_at=now() WHERE id=(SELECT id FROM candidate) RETURNING *`,
+      `WITH candidate AS (SELECT id FROM reviews WHERE next_attempt_at<=now() AND (execution='queued' OR (execution='running' AND lease_until<now())) AND attempt_count<retry_limit ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE reviews SET execution='running',progress='{}'::jsonb,attempt_count=attempt_count+1,fence=fence+1,lease_until=now()+interval '90 seconds',updated_at=now() WHERE id=(SELECT id FROM candidate) RETURNING *`,
     );
     return r.rows[0] ?? null;
+  }
+  async progress(
+    job: Job,
+    stage: "solver" | "ai" | "explanation",
+    status: string,
+    counts?: { completed: number; total: number },
+  ) {
+    await this.pool.query(
+      `UPDATE reviews SET progress=progress || jsonb_build_object($3::text,jsonb_build_object('status',$4::text,'updated_at',now()) || $5::jsonb),updated_at=now() WHERE id=$1 AND fence=$2 AND execution='running' AND lease_until>now()`,
+      [job.id, job.fence, stage, status, JSON.stringify(counts ?? {})],
+    );
   }
   async renew(job: Job) {
     return (
@@ -232,7 +243,7 @@ export class Store {
     try {
       await c.query("BEGIN");
       const r = await c.query(
-        `UPDATE reviews SET execution='queued',retry_limit=retry_limit+3,manual_retry_count=manual_retry_count+1,next_attempt_at=now(),lease_until=NULL,updated_at=now() WHERE id=$1 AND execution IN ('failed','completed') RETURNING id,manual_retry_count`,
+        `UPDATE reviews SET execution='queued',progress='{}'::jsonb,retry_limit=retry_limit+3,manual_retry_count=manual_retry_count+1,next_attempt_at=now(),lease_until=NULL,updated_at=now() WHERE id=$1 AND execution IN ('failed','completed') RETURNING id,manual_retry_count`,
         [id],
       );
       if (!r.rowCount) throw new Error("review not found or not retryable");
@@ -356,7 +367,17 @@ export class Store {
   async list(repositoryId: number) {
     return (
       await this.pool.query(
-        `SELECT id,pr_number,base_sha,head_sha,execution,freshness,publication,last_checked_at,created_at,first_value(head_sha) OVER(PARTITION BY repository_id,pr_number ORDER BY created_at DESC) latest_known_head_sha FROM reviews WHERE repository_id=$1 ORDER BY created_at DESC`,
+        `SELECT r.id,r.pr_number,r.base_sha,r.head_sha,r.execution,r.freshness,
+          r.publication,r.last_checked_at,r.created_at,
+          first_value(r.head_sha) OVER(PARTITION BY r.repository_id,r.pr_number ORDER BY r.created_at DESC,r.id) latest_known_head_sha,
+          a.content #>> '{snapshot,title}' AS title,
+          a.content #>> '{verification,status}' AS verification_status,
+          a.content #>> '{verification,replay,status}' AS replay_status,
+          a.content #>> '{ai_review,status}' AS ai_status,
+          jsonb_array_length(a.content #> '{ai_review,findings}') AS ai_findings_count
+        FROM reviews r LEFT JOIN review_artifacts a ON a.review_id=r.id
+          AND a.kind='bundle' AND a.content_hash=r.latest_result_hash
+        WHERE r.repository_id=$1 ORDER BY r.created_at DESC,r.id`,
         [repositoryId],
       )
     ).rows;

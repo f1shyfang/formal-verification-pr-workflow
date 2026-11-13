@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { explainVerification, reviewWithCerebras } from "./index.js";
+import {
+  explainVerification,
+  reviewWithCerebras,
+  reviewBatches,
+} from "./index.js";
 import type { ReviewSnapshot, VerificationResult } from "../contracts/index.js";
 const snap = {
   schema_version: "1",
@@ -314,4 +318,136 @@ test("explainer distinguishes matching replay outputs from a violated postcondit
     sent.messages[0].content,
     /NOT that the approved postcondition holds/,
   );
+});
+
+test("reruns reserve separately while retaining the same cumulative review budget", async () => {
+  const reservations: { key: string; reviewKey: string }[] = [];
+  const seen = new Set<string>();
+  const config = {
+    ...cfg(JSON.stringify({ findings: [], omissions: [] })),
+    reserveBudget: async (r: { key: string; reviewKey: string }) => {
+      if (seen.has(r.key)) return false;
+      seen.add(r.key);
+      reservations.push(r);
+      return true;
+    },
+  };
+  assert.equal(
+    (await reviewWithCerebras(snap, { ...config, executionId: "job:1" }))
+      .status,
+    "complete",
+  );
+  assert.equal(
+    (await reviewWithCerebras(snap, { ...config, executionId: "job:1" }))
+      .status,
+    "disabled",
+  );
+  assert.equal(
+    (await reviewWithCerebras(snap, { ...config, executionId: "job:2" }))
+      .status,
+    "complete",
+  );
+  assert.equal(reservations.length, 2);
+  assert.notEqual(reservations[0].key, reservations[1].key);
+  assert.equal(reservations[0].reviewKey, reservations[1].reviewKey);
+});
+
+test("whole PR batching covers every file, source line, patch and anchor within the wire budget", async () => {
+  const sources = Array.from({ length: 12 }, (_, i) => ({
+    ...snap.sources[0],
+    path: `file${i}.ts`,
+    evidence_id: `e${i}`,
+    start_line: 1,
+    end_line: 120,
+    content: Array.from(
+      { length: 120 },
+      (_, n) => `const value${n} = "界${i}";`,
+    ).join("\n"),
+  }));
+  const large = {
+    ...snap,
+    sources,
+    diff: sources
+      .map(
+        (s) =>
+          `\n--- ${s.path}\n@@ -0,0 +1,120 @@\n` +
+          s.content
+            .split("\n")
+            .map((l) => "+" + l)
+            .join("\n"),
+      )
+      .join(""),
+    changed_lines: sources.flatMap((s) =>
+      Array.from({ length: 120 }, (_, i) => ({ path: s.path, line: i + 1 })),
+    ),
+    context: {
+      included: sources.map((s) => ({ ...s })),
+      omissions: [],
+      coverage: "complete_within_scope",
+    },
+  } as ReviewSnapshot;
+  const batches = reviewBatches(large);
+  const covered = new Set(
+    batches.flatMap((b) => b.changed_lines.map((l) => `${l.path}:${l.line}`)),
+  );
+  assert.equal(covered.size, 1440);
+  for (const s of sources) {
+    const parts = batches
+      .flatMap((b) => b.sources)
+      .filter((x) => x.path === s.path);
+    assert.equal(parts.map((p) => p.content).join("\n"), s.content);
+    const patch = batches
+      .filter((b) => b.sources[0]?.path === s.path)
+      .map((b) => b.diff.split("\n").slice(2).join("\n"))
+      .filter(Boolean)
+      .join("\n");
+    assert.equal(
+      patch,
+      "@@ -0,0 +1,120 @@\n" +
+        s.content
+          .split("\n")
+          .map((l) => "+" + l)
+          .join("\n"),
+    );
+  }
+  const keys: string[] = [],
+    groups = new Set<string>();
+  const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
+  c.maxCostUsd = 1;
+  c.reserveBudget = async (r: any) => {
+    keys.push(r.key);
+    groups.add(r.reviewKey);
+    return true;
+  };
+  const original = c.fetch;
+  c.fetch = async (_url: string, init: any) => {
+    assert.ok(Buffer.byteLength(init.body) <= 24000);
+    return original();
+  };
+  const result = await reviewWithCerebras(large, c);
+  assert.equal(result.status, "complete");
+  assert.equal(keys.length, batches.length);
+  assert.equal(new Set(keys).size, batches.length);
+  assert.equal(groups.size, 1);
+});
+
+test("batch budget refusal cannot report complete coverage", async () => {
+  const large = {
+    ...snap,
+    sources: [
+      {
+        ...snap.sources[0],
+        content: Array.from({ length: 300 }, () => "return x;").join("\n"),
+        start_line: 1,
+        end_line: 300,
+      },
+    ],
+    diff: "x".repeat(13000),
+  } as ReviewSnapshot;
+  const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
+  let count = 0;
+  c.reserveBudget = async () => ++count === 1;
+  const result = await reviewWithCerebras(large, c);
+  assert.equal(result.status, "incomplete");
+  assert.ok(result.omissions.length > 0);
 });

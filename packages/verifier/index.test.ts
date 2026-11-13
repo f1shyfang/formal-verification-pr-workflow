@@ -346,7 +346,7 @@ test("rejects the unsupported syntax matrix and returns inconclusive on a hard c
         },
       ],
     }),
-    { solverTimeoutMs: 1 },
+    { solverProcessTimeoutMs: 1 },
   );
   assert.equal(slow.status, "inconclusive");
   assert.equal(slow.solver_result, "unknown");
@@ -462,4 +462,30 @@ test("independent counterexample validation checks bounds as well as requires an
   );
   assert.equal(checkCounterexample(c, { balance: 1n, amount: 2n }, 1n), false);
   assert.equal(checkCounterexample(c, { balance: 1n, amount: 1n }, 0n), false);
+});
+
+test("concurrent head and baseline checks allow cold startup separately from the solver check budget", async () => {
+  const input = source(
+    "function remaining(balance: bigint, amount: bigint): bigint { return balance - amount; }",
+  );
+  const approved = contract({
+    op: "eq",
+    args: [
+      result,
+      {
+        op: "sub",
+        args: [
+          { op: "var", name: "balance" },
+          { op: "var", name: "amount" },
+        ],
+      },
+    ],
+  });
+  const results = await Promise.all(
+    [0, 1].map(() =>
+      verifyFunction(input, approved, { solverTimeoutMs: 1000 }),
+    ),
+  );
+  for (const outcome of results)
+    assert.equal(outcome.status, "verified", outcome.reason);
 });

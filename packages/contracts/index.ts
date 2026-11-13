@@ -141,6 +141,12 @@ export interface Finding {
   evidence_ids: string[];
 }
 export interface AIReviewResult {
+  coverage?: {
+    files: number;
+    changed_lines: number;
+    batches: number;
+    completed_batches: number;
+  };
   status: "complete" | "incomplete" | "failed" | "disabled";
   findings: Finding[];
   omissions: string[];

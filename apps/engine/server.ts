@@ -83,6 +83,35 @@ export function startServer(store: Store) {
         });
         return json(res, 202, result);
       }
+      const run = /^\/v1\/reviews\/([a-f0-9]{64})\/run$/.exec(url.pathname);
+      if (req.method === "POST" && run) {
+        const runToken =
+          process.env.ENGINE_RUN_TOKEN ??
+          process.env.LOCAL_DASHBOARD_TOKEN ??
+          "";
+        if (!bearerMatches(req.headers.authorization, runToken))
+          return json(res, 401, { error: "unauthorized" });
+        const detail = await store.detail(run[1]);
+        if (!detail || Number(detail.review.repository_id) !== allowed)
+          return json(res, 404, { error: "not found" });
+        if (
+          detail.review.head_sha !== detail.review.latest_known_head_sha ||
+          detail.review.freshness === "superseded"
+        )
+          return json(res, 409, {
+            error: "Select the latest PR revision to run the workflow",
+          });
+        if (["queued", "running"].includes(String(detail.review.execution)))
+          return json(res, 202, { execution: detail.review.execution });
+        try {
+          await store.retry(run[1]);
+        } catch {
+          return json(res, 409, {
+            error: "Workflow state changed; refresh and try again",
+          });
+        }
+        return json(res, 202, { execution: "queued" });
+      }
       if (req.method === "GET" && url.pathname.startsWith("/v1/reviews")) {
         if (!bearerMatches(req.headers.authorization, readToken))
           return json(res, 401, { error: "unauthorized" });

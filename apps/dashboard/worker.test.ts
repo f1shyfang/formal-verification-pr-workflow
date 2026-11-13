@@ -68,3 +68,61 @@ test("proxy fixes repository scope and keeps scoped credential on server", async
     globalThis.fetch = original;
   }
 });
+
+test("workflow requests require same origin and use a separate server-side run credential", async () => {
+  const original = globalThis.fetch;
+  let seen: Request | undefined;
+  globalThis.fetch = async (input, init) => {
+    seen = new Request(input, init);
+    return Response.json({ execution: "queued" }, { status: 202 });
+  };
+  const env = {
+    LOCAL_DASHBOARD_TOKEN: "local",
+    ENGINE_READ_TOKEN: "read",
+    ENGINE_RUN_TOKEN: "run",
+    ENGINE_URL: "http://127.0.0.1:3000",
+    ALLOWED_REPOSITORY_ID: "123",
+  };
+  const url = "https://dashboard.test/api/reviews/" + "a".repeat(64) + "/run";
+  try {
+    for (const origin of ["https://evil.test", ""]) {
+      const r = await dashboardFetch(
+        new Request(url, {
+          method: "POST",
+          headers: {
+            authorization: "Basic " + btoa("viewer:local"),
+            origin,
+            "x-dashboard-action": "run",
+          },
+        }),
+        env,
+      );
+      assert.equal(r.status, 403);
+      assert.equal(seen, undefined);
+    }
+    assert.equal(
+      (await dashboardFetch(new Request(url, { method: "POST" }), env)).status,
+      401,
+    );
+    const r = await dashboardFetch(
+      new Request(url, {
+        method: "POST",
+        headers: {
+          authorization: "Basic " + btoa("viewer:local"),
+          origin: "https://dashboard.test",
+          "x-dashboard-action": "run",
+        },
+      }),
+      env,
+    );
+    assert.equal(r.status, 202);
+    assert.equal(seen!.method, "POST");
+    assert.equal(seen!.headers.get("authorization"), "Bearer run");
+    assert.equal(
+      new URL(seen!.url).pathname,
+      "/v1/reviews/" + "a".repeat(64) + "/run",
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});

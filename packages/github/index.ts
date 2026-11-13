@@ -148,9 +148,8 @@ export async function fetchSnapshot(
     `/repos/${baseRepo}/pulls/${prNumber}/files?per_page=100`,
   );
   const omissions: string[] = [];
-  const selected = files.slice(0, 10);
-  if (files.length > 10)
-    omissions.push(`Changed files capped at 10; omitted ${files.length - 10}`);
+  const selected = files;
+
   if (
     files.some(
       (f) =>
@@ -175,12 +174,26 @@ export async function fetchSnapshot(
         `/repos/${headRepo}/contents/${encodeURIComponent(f.filename).replaceAll("%2F", "/")}?ref=${pr.head.sha}`,
       );
       if (file.encoding !== "base64") throw new Error("unexpected encoding");
-      const content = Buffer.from(
-        file.content.replace(/\n/g, ""),
-        "base64",
-      ).toString("utf8");
+      const bytes = Buffer.from(file.content.replace(/\n/g, ""), "base64");
+      let content: string;
+      try {
+        content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        if (content.includes("\0")) throw new Error("binary content");
+      } catch {
+        omissions.push(
+          `${f.filename}: non-text file requires separate visual or binary review`,
+        );
+        continue;
+      }
+      if (!f.patch && f.status === "added")
+        f.patch =
+          `@@ -0,0 +1,${content.split("\n").length} @@\n` +
+          content
+            .split("\n")
+            .map((line) => "+" + line)
+            .join("\n");
       if (
-        contextBytes + Buffer.byteLength(content) > 300_000 &&
+        contextBytes + Buffer.byteLength(content) > 1_000_000 &&
         f.filename !== targetPath
       ) {
         omissions.push(`${f.filename}: context byte cap reached`);
@@ -202,8 +215,7 @@ export async function fetchSnapshot(
         }
         if (line.startsWith("+") && !line.startsWith("+++")) {
           changed++;
-          if (changed <= 400)
-            changedLines.push({ path: f.filename, line: lineNo });
+          changedLines.push({ path: f.filename, line: lineNo });
           lineNo++;
         } else if (
           line.startsWith(" ") ||
@@ -213,12 +225,6 @@ export async function fetchSnapshot(
         }
       }
     } else omissions.push(`${f.filename}: GitHub did not provide a patch`);
-  }
-  if (changed > 400)
-    omissions.push(`Diff capped at 400 added lines; total observed ${changed}`);
-  if (diff.length > 120_000) {
-    diff = diff.slice(0, 120_000);
-    omissions.push("Diff byte cap reached");
   }
   if (targetPath && !sources.some((s) => s.path === targetPath)) {
     try {
@@ -236,6 +242,8 @@ export async function fetchSnapshot(
   }
   const baseline_sources: SourceArtifact[] = [];
   for (const s of sources) {
+    if (files.some((f) => f.filename === s.path && f.status === "added"))
+      continue;
     try {
       const f = await client.request<GHFile>(
         `/repos/${baseRepo}/contents/${encodeURIComponent(s.path).replaceAll("%2F", "/")}?ref=${mergeBase}`,

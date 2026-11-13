@@ -7,7 +7,6 @@ import type { ReviewBundle } from "../../packages/contracts/index.js";
 import { Store } from "./store.js";
 import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { processNext } from "./orchestrator.js";
 
 test("webhook HMAC accepts only exact raw body signature", () => {
@@ -152,11 +151,7 @@ test(
       options: `-c search_path=${schema}`,
     });
     try {
-      const sql = await readFile(
-        new URL("../../db/001_initial.sql", import.meta.url),
-        "utf8",
-      );
-      await store.pool.query(sql);
+      await store.migrate();
       const input = {
           repository_id: 431,
           delivery_id: "same-event",
@@ -180,11 +175,29 @@ test(
       assert.equal(dup.duplicate, true);
       const claimed = await store.claim();
       assert.equal(Number(claimed?.fence), 1);
+      await store.progress(claimed!, "solver", "running");
+      assert.equal(
+        (
+          (await store.detail("review-1"))?.review.progress as Record<
+            string,
+            { status: string }
+          >
+        ).solver.status,
+        "running",
+      );
       await store.pool.query(
         `UPDATE reviews SET lease_until=now()-interval '1 second' WHERE id='review-1'`,
       );
       const reclaimed = await store.claim();
       assert.equal(Number(reclaimed?.fence), 2);
+      await store.progress(claimed!, "solver", "verified");
+      assert.deepEqual((await store.detail("review-1"))?.review.progress, {});
+      await store.progress(reclaimed!, "solver", "verified");
+      await store.progress(reclaimed!, "ai", "running");
+      const progress = (await store.detail("review-1"))?.review
+        .progress as Record<string, { status: string }>;
+      assert.equal(progress.solver.status, "verified");
+      assert.equal(progress.ai.status, "running");
       await assert.rejects(
         () => store.complete(claimed!, { bundle: {} }, false),
         /stale worker fence/,

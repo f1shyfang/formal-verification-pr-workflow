@@ -2,7 +2,13 @@
 
 Cerebras-assisted PR review with solver-backed verification of scoped contracts. This MVP checks **one approved bigint/boolean function**, stores immutable revision evidence in PostgreSQL, and maintains one advisory GitHub summary. Solver outcomes and AI findings remain separate.
 
-Requirements: Node 22+, PostgreSQL, and `gh` authenticated for the controlled repository. Source replay currently uses macOS `sandbox-exec`; on other systems, violations remain unconfirmed when an equivalent OS sandbox is unavailable. Never interpret that fallback as replay confirmation.
+Requirements: Node 22+, PostgreSQL, and `gh` authenticated for the controlled repository. Sign in to the local dashboard after starting it with `npm run local:demo`:
+
+```sh
+npm run signin
+```
+
+The command checks the local `viewer` account against `LOCAL_DASHBOARD_TOKEN` from `.env.runtime` (or the environment override) and prints the authenticated dashboard URL. Pass a username as an argument if needed, for example `npm run signin -- viewer`. Source replay currently uses macOS `sandbox-exec`; on other systems, violations remain unconfirmed when an equivalent OS sandbox is unavailable. Never interpret that fallback as replay confirmation.
 
 ## Local evidence demonstration
 
@@ -81,7 +87,7 @@ The local adapter strips incoming hosted identity headers and uses its separate 
 
 Supported source is one top-level function declaration, primitive bigint/boolean parameters with matching explicit return type, and one bounded return expression. Supported operations are decimal bigint/boolean literals, parameter references, parentheses, unary minus/not, addition/subtraction, typed comparisons/equality, Boolean conjunction/disjunction and conditionals. Everything else fails closed. Contracts use typed trees and explicit bigint bounds; all JSON bigints are decimal strings.
 
-The verifier checks assumption satisfiability before looking for a counterexample. Contradictory assumptions are invalid contracts; timeout/unknown is inconclusive; source replay mismatch is an error. The merge-base function is the regression baseline. A source-confirmed violation at head plus a verified baseline under the same contract supports regression attribution. The parser/translator, evaluator, OS isolation, Z3 and its runtime are trusted components; no independent proof certificate is checked.
+The verifier checks assumption satisfiability before looking for a counterexample. Each Z3 check has a five-second limit; the isolated process has a separate 30-second deadline covering cold startup and both checks. Contradictory assumptions are invalid contracts; timeout/unknown is inconclusive; source replay mismatch is an error. The merge-base function is the regression baseline. A source-confirmed violation at head plus a verified baseline under the same contract supports regression attribution. The parser/translator, evaluator, OS isolation, Z3 and its runtime are trusted components; no independent proof certificate is checked.
 
 See [architecture](docs/architecture.md), [demo script](docs/demo.md), [verification report](docs/verification-report.md), and the original [implementation plan](CEREBRAS_PR_VERIFICATION_IMPLEMENTATION_PLAN.md). Production work deferred includes scheduled reconciliation, multi-tenant authorization, general TypeScript semantics, broad quality benchmarking, and stronger GitHub race reconciliation.
 

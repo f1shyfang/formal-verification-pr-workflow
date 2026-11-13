@@ -1,0 +1,30 @@
+{
+  "review_id": "c5002dab99dca570bcb95dcd2a631bc628a5361db35c903eaba1845721148119",
+  "head": "85d732cb79aea188c3c511f6a16b31dd8d943416",
+  "execution": "completed",
+  "freshness": "superseded",
+  "publication": "not_requested",
+  "solver": "verified",
+  "ai_status": "complete",
+  "coverage": {
+    "files": 9,
+    "batches": 17,
+    "changed_lines": 1055,
+    "completed_batches": 17
+  },
+  "omissions": [],
+  "findings": [],
+  "cost_usd": 0.005151199999999999,
+  "source_files": [
+    "apps/wallet/client.mjs",
+    "apps/wallet/index.html",
+    "apps/wallet/money.mjs",
+    "apps/wallet/server.mjs",
+    "apps/wallet/wallet.test.mjs",
+    "docs/wallet/README.md",
+    "package.json",
+    "scripts/capture-wallet-evidence.mjs",
+    "demo/remaining.ts"
+  ],
+  "result_hash": "d4ea300abdd7c383da8445b8ac7312d29455c6bf6af45a92e8a2a7938cfd5ec9"
+}

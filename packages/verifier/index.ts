@@ -19,6 +19,7 @@ import {
 
 export interface VerifyLimits {
   solverTimeoutMs?: number;
+  solverProcessTimeoutMs?: number;
   maxSolverMemoryMb?: number;
   replayTimeoutMs?: number;
   maxSourceBytes?: number;
@@ -324,6 +325,8 @@ export async function verifyFunction(
 ): Promise<VerificationResult> {
   const l = {
     solverTimeoutMs: 5000,
+    // Includes cold Z3/TypeScript startup and both bounded solver checks.
+    solverProcessTimeoutMs: 30000,
     replayTimeoutMs: 1000,
     maxSolverMemoryMb: 512,
     maxSourceBytes: 100000,
@@ -502,7 +505,7 @@ export async function verifyFunction(
           child.kill("SIGKILL");
           finish(new Error("solver child timed out"));
         },
-        Math.max(1, l.solverTimeoutMs),
+        Math.max(1, l.solverProcessTimeoutMs),
       );
       const memoryPoll = setInterval(() => {
         if (!child.pid) return;
