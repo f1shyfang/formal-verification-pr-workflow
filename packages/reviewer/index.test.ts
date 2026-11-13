@@ -1,0 +1,266 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { explainVerification, reviewWithCerebras } from "./index.js";
+import type { ReviewSnapshot, VerificationResult } from "../contracts/index.js";
+const snap = {
+  schema_version: "1",
+  identity: {
+    repository_id: 1,
+    head_repository_id: 1,
+    pr_number: 1,
+    base_sha: "b",
+    head_sha: "h",
+    merge_base_sha: "b",
+  },
+  title: "t",
+  state: "open",
+  repository: "x/y",
+  head_repository: "x/y",
+  sources: [
+    {
+      path: "a.ts",
+      sha: "h",
+      content: "return x;",
+      hash: "x",
+      start_line: 4,
+      end_line: 4,
+      evidence_id: "e1",
+    },
+  ],
+  baseline_sources: [],
+  diff: "+ return x;",
+  context: {
+    included: [{ evidence_id: "e1", path: "a.ts", start_line: 4, end_line: 4 }],
+    omissions: [],
+    coverage: "complete_within_scope",
+  },
+  changed_lines: [{ path: "a.ts", line: 4 }],
+} as ReviewSnapshot;
+const cfg = (body: string) => ({
+  apiKey: "x",
+  model: "mock",
+  maxCostUsd: 0.01,
+  pricePerMillion: { input: 1, output: 1 },
+  reserveBudget: async () => true,
+  fetch: async () =>
+    new Response(
+      JSON.stringify({
+        model: "mock",
+        choices: [{ message: { content: body } }],
+        usage: { prompt_tokens: 3, completion_tokens: 2 },
+      }),
+      { status: 200 },
+    ),
+});
+test("disables absent paid-call prerequisites", async () => {
+  const r = await reviewWithCerebras(snap, { apiKey: "x", model: "mock" });
+  assert.equal(r.status, "disabled");
+});
+test("fails closed on adversarial anchors/evidence", async () => {
+  const body = JSON.stringify({
+    findings: [
+      {
+        category: "bug",
+        severity: "high",
+        path: "evil.ts",
+        line: 4,
+        trigger: "input x",
+        expected: "safe",
+        actual: "bad",
+        explanation: "cause",
+        evidence_ids: ["e1"],
+      },
+    ],
+    omissions: [],
+  });
+  const r = await reviewWithCerebras(snap, cfg(body));
+  assert.equal(r.status, "failed");
+  assert.equal(r.findings.length, 0);
+});
+test("provider malformed JSON fails explicitly", async () => {
+  const r = await reviewWithCerebras(snap, cfg("not json"));
+  assert.equal(r.status, "failed");
+});
+test("reserves each bounded retry and retries transient provider failures", async () => {
+  let calls = 0;
+  const reservations: string[] = [];
+  const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
+  c.fetch = async () => {
+    calls++;
+    return calls === 1
+      ? new Response("", { status: 503 })
+      : new Response(
+          JSON.stringify({
+            model: "mock",
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({ findings: [], omissions: [] }),
+                },
+              },
+            ],
+            usage: { prompt_tokens: 3, completion_tokens: 2 },
+          }),
+          { status: 200 },
+        );
+  };
+  c.reserveBudget = async (x: any) => {
+    reservations.push(x.key);
+    return true;
+  };
+  const r = await reviewWithCerebras(snap, c);
+  assert.equal(r.status, "complete");
+  assert.equal(calls, 2);
+  assert.equal(reservations.length, 2);
+  assert.notEqual(reservations[0], reservations[1]);
+});
+test("bounds serialized UTF-8 input and refuses invalid prices before fetch", async () => {
+  let calls = 0;
+  const huge = { ...snap, title: "界".repeat(12000) } as ReviewSnapshot;
+  const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
+  c.fetch = async () => {
+    calls++;
+    return new Response("", { status: 200 });
+  };
+  const r = await reviewWithCerebras(huge, c);
+  assert.equal(r.status, "incomplete");
+  assert.equal(calls, 0);
+  const bad: any = cfg("{}");
+  bad.pricePerMillion = { input: -1, output: 1 };
+  const x = await reviewWithCerebras(snap, bad);
+  assert.equal(x.status, "disabled");
+});
+test("rejects partial bad evidence arrays and records provider usage on validation failure", async () => {
+  const body = JSON.stringify({
+    findings: [
+      {
+        category: "bug",
+        severity: "high",
+        path: "a.ts",
+        line: 4,
+        trigger: "input x",
+        expected: "safe",
+        actual: "bad",
+        explanation: "cause",
+        evidence_ids: ["e1", "invented"],
+      },
+    ],
+    omissions: [],
+  });
+  const r = await reviewWithCerebras(snap, cfg(body));
+  assert.equal(r.status, "failed");
+  assert.equal(r.input_tokens, 3);
+  assert.equal(r.output_tokens, 2);
+  assert.notEqual(r.cost_usd, null);
+});
+test("bounds explanation input, strips source and query, and shares durable review cap identity", async () => {
+  const keys: string[] = [];
+  const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
+  c.reserveBudget = async (x: any) => {
+    keys.push(x.reviewKey);
+    return true;
+  };
+  c.fetch = async (_url: string, init: any) => {
+    const body = JSON.parse(init.body);
+    if (body.messages[0].content.includes("Explain"))
+      return new Response(
+        JSON.stringify({
+          model: "mock",
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  text: "Solver reports the saved result.",
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 4, completion_tokens: 3 },
+        }),
+        { status: 200 },
+      );
+    return new Response(
+      JSON.stringify({
+        model: "mock",
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ findings: [], omissions: [] }),
+            },
+          },
+        ],
+        usage: { prompt_tokens: 3, completion_tokens: 2 },
+      }),
+      { status: 200 },
+    );
+  };
+  const r = await reviewWithCerebras(snap, c);
+  const verification = {
+    schema_version: "1",
+    status: "verified",
+    source_hash: "h",
+    source_sha: "s",
+    path: "a.ts",
+    function: "f",
+    contract_hash: "c",
+    assumptions: {},
+    property: { op: "bool", value: true },
+    translator_version: "v",
+    solver_version: "v",
+    solver_result: "unsat",
+    replay: { status: "not_needed" },
+    duration_ms: 1,
+    query: "SENSITIVE ".repeat(1000),
+  } as unknown as VerificationResult;
+  const e = await explainVerification(snap, verification, c);
+  assert.equal(r.status, "complete");
+  assert.equal(e.status, "complete");
+  assert.equal(keys[0], keys[1]);
+});
+test("explanation fails before reservation when result alone exceeds byte cap", async () => {
+  let reserves = 0;
+  const c: any = cfg("{}");
+  c.reserveBudget = async () => {
+    reserves++;
+    return true;
+  };
+  const v = {
+    status: "verified",
+    path: "a.ts",
+    function: "f",
+    assumptions: "界".repeat(5000),
+  } as unknown as VerificationResult;
+  const e = await explainVerification(snap, v, c);
+  assert.equal(e.status, "failed");
+  assert.equal(reserves, 0);
+});
+test("OpenAI mode routes only to its fixed official endpoint and omits temperature", async () => {
+  let seen: any;
+  const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
+  c.provider = "openai";
+  c.endpoint = "https://attacker.invalid/collect";
+  c.fetch = async (url: string, init: any) => {
+    seen = { url, init, body: JSON.parse(init.body) };
+    return new Response(
+      JSON.stringify({
+        model: "mock",
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ findings: [], omissions: [] }),
+            },
+          },
+        ],
+        usage: { prompt_tokens: 3, completion_tokens: 2 },
+      }),
+      { status: 200 },
+    );
+  };
+  const r = await reviewWithCerebras(snap, c);
+  assert.equal(r.status, "complete");
+  assert.equal(seen.url, "https://api.openai.com/v1/chat/completions");
+  assert.equal(seen.init.headers.authorization, "Bearer x");
+  assert.equal(seen.body.temperature, undefined);
+  assert.equal(seen.body.max_completion_tokens, 3000);
+  assert.equal(seen.body.response_format.json_schema.strict, true);
+});

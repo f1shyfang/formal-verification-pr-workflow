@@ -1,0 +1,34 @@
+{
+  "name": "scoped-pr-verification",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsx --test packages/*/*.test.ts apps/engine/*.test.ts apps/dashboard/*.test.ts tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx apps/engine/main.ts",
+    "demo": "tsx eval/demo.ts",
+    "migrate": "tsx apps/engine/cli.ts migrate",
+    "reconcile": "tsx apps/engine/cli.ts reconcile",
+    "retry": "tsx apps/engine/cli.ts retry",
+    "dashboard": "tsx apps/dashboard/local.ts",
+    "dashboard:fixtures": "tsx apps/dashboard/local.ts --fixtures",
+    "dashboard:build": "esbuild apps/dashboard/worker.ts --bundle --format=esm --platform=browser --outfile=apps/dashboard/dist/server/index.js",
+    "local:demo": "node scripts/local-demo.mjs",
+    "test:postgres": "tsx --test apps/engine/*.test.ts tests/*.test.ts",
+    "format": "prettier --write packages apps scripts tests eval fixtures config demo docs README.md package.json tsconfig.json"
+  },
+  "dependencies": {
+    "pg": "8.16.3",
+    "typescript": "5.9.3",
+    "z3-solver": "4.15.4",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.1",
+    "tsx": "^4.20.0"
+  }
+}

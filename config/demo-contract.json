@@ -1,0 +1,114 @@
+{
+  "schema_version": "1",
+  "path": "demo/remaining.ts",
+  "function": "remaining",
+  "parameters": [
+    {
+      "name": "balance",
+      "sort": "bigint",
+      "min": "0",
+      "max": "1000000"
+    },
+    {
+      "name": "amount",
+      "sort": "bigint",
+      "min": "0",
+      "max": "1000000"
+    }
+  ],
+  "return_sort": "bigint",
+  "requires": {
+    "op": "and",
+    "args": [
+      {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "var",
+                "name": "balance"
+              },
+              {
+                "op": "int",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "var",
+                "name": "balance"
+              },
+              {
+                "op": "int",
+                "value": "1000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "var",
+                "name": "amount"
+              },
+              {
+                "op": "int",
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "var",
+                "name": "amount"
+              },
+              {
+                "op": "var",
+                "name": "balance"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "ensures": {
+    "op": "eq",
+    "args": [
+      {
+        "op": "var",
+        "name": "result"
+      },
+      {
+        "op": "sub",
+        "args": [
+          {
+            "op": "var",
+            "name": "balance"
+          },
+          {
+            "op": "var",
+            "name": "amount"
+          }
+        ]
+      }
+    ]
+  },
+  "approval": {
+    "reference": "CEREBRAS_PR_VERIFICATION_IMPLEMENTATION_PLAN.md section 7; controlled demo obligation",
+    "approved_by": "demo configuration (implementation plan)",
+    "approved_at": "2026-11-13T00:00:00.000Z"
+  }
+}

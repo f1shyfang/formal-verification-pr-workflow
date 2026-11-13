@@ -1,0 +1,114 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { createServer } from "node:http";
+import { verifyGitHubSignature } from "../../packages/github/index.js";
+import { GitHubClient } from "../../packages/github/index.js";
+import { Store } from "./store.js";
+import { acceptPR } from "./orchestrator.js";
+const json = (res: any, status: number, data: unknown) => {
+  res.writeHead(status, {
+    "content-type": "application/json",
+    "cache-control": "no-store",
+  });
+  res.end(JSON.stringify(data));
+};
+const bearerMatches = (header: string | undefined, secret: string) => {
+  const a = Buffer.from(header ?? ""),
+    b = Buffer.from(`Bearer ${secret}`);
+  return !!secret && a.length === b.length && timingSafeEqual(a, b);
+};
+export function startServer(store: Store) {
+  const secret = process.env.GITHUB_WEBHOOK_SECRET ?? "",
+    allowed = Number(process.env.ALLOWED_REPOSITORY_ID),
+    readToken = process.env.ENGINE_READ_TOKEN ?? "",
+    config = process.env.CONFIGURATION_HASH ?? "development";
+  return createServer(async (req, res) => {
+    try {
+      const url = new URL(
+        req.url ?? "/",
+        `http://${req.headers.host ?? "localhost"}`,
+      );
+      if (req.method === "GET" && url.pathname === "/healthz")
+        return json(res, 200, { ok: true });
+      if (req.method === "POST" && url.pathname === "/webhooks/github") {
+        if (!secret)
+          return json(res, 503, { error: "webhook secret unavailable" });
+        const chunks: Buffer[] = [];
+        let size = 0;
+        for await (const c of req) {
+          size += c.length;
+          if (size > 1_000_000)
+            return json(res, 413, { error: "payload too large" });
+          chunks.push(Buffer.from(c));
+        }
+        const raw = Buffer.concat(chunks);
+        if (
+          !verifyGitHubSignature(
+            raw,
+            req.headers["x-hub-signature-256"] as string | undefined,
+            secret,
+          )
+        )
+          return json(res, 401, { error: "invalid signature" });
+        const payload = JSON.parse(raw.toString("utf8"));
+        const event = String(req.headers["x-github-event"] ?? ""),
+          delivery = String(req.headers["x-github-delivery"] ?? "");
+        if (!delivery || Number(payload.repository?.id) !== allowed)
+          return json(res, 403, { error: "repository not authorized" });
+        const action = String(payload.action ?? "");
+        if (
+          event === "pull_request" &&
+          ["opened", "reopened", "synchronize", "edited"].includes(action) &&
+          payload.pull_request?.number
+        ) {
+          const ghToken = process.env.GITHUB_TOKEN;
+          if (!ghToken)
+            return json(res, 503, {
+              error: "GitHub read credential unavailable",
+            });
+          const result = await acceptPR(
+            store,
+            allowed,
+            delivery,
+            createHash("sha256").update(raw).digest("hex"),
+            event,
+            action,
+            Number(payload.pull_request.number),
+            config,
+            new GitHubClient({ token: ghToken }),
+            process.env.APPROVED_CONTRACT_TARGET,
+          );
+          return json(res, 202, result);
+        }
+        const result = await store.acceptDelivery({
+          repository_id: allowed,
+          delivery_id: delivery,
+          payload_hash: createHash("sha256").update(raw).digest("hex"),
+          event,
+          action,
+          pr_number: payload.pull_request?.number,
+        });
+        return json(res, 202, result);
+      }
+      if (req.method === "GET" && url.pathname.startsWith("/v1/reviews")) {
+        if (!bearerMatches(req.headers.authorization, readToken))
+          return json(res, 401, { error: "unauthorized" });
+        if (url.pathname === "/v1/reviews") {
+          const id = Number(url.searchParams.get("repository_id"));
+          if (id !== allowed)
+            return json(res, 403, { error: "repository not authorized" });
+          return json(res, 200, { reviews: await store.list(id) });
+        }
+        const id = decodeURIComponent(
+          url.pathname.slice("/v1/reviews/".length),
+        );
+        const detail = await store.detail(id);
+        if (!detail || Number(detail.review.repository_id) !== allowed)
+          return json(res, 404, { error: "not found" });
+        return json(res, 200, detail);
+      }
+      return json(res, 404, { error: "not found" });
+    } catch (e) {
+      return json(res, 500, { error: "internal error" });
+    }
+  });
+}
