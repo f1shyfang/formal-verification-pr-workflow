@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 import ts from "typescript";
@@ -53,8 +53,8 @@ function revisions() {
     });
   return result;
 }
-function liveData() {
-  const run = readActive(root);
+function liveData(getRun = () => readActive(root)) {
+  const run = getRun();
   if (!run) return { run: null, revisions: [] };
   const items = [];
   for (const phase of ["bug", "fix"]) {
@@ -102,8 +102,17 @@ function liveData() {
     revisions: items,
   };
 }
-export function createWalletServer() {
-  return createServer((req, res) => {
+export function createWalletServer({
+  getRun = () => readActive(root),
+  startCommand = (command) =>
+    spawn(process.execPath, ["scripts/wallet-live.mjs", command], {
+      cwd: root,
+      stdio: ["ignore", "pipe", "pipe"],
+    }),
+} = {}) {
+  const actionToken = randomBytes(32).toString("hex");
+  let operation = { running: false, command: null, error: null };
+  const server = createServer((req, res) => {
     const send = (status, type, body) => {
       res.writeHead(status, {
         "content-type": type,
@@ -115,9 +124,115 @@ export function createWalletServer() {
       res.end(body);
     };
     try {
+      const host = req.headers.host ?? "";
+      const allowedHosts = [
+        `127.0.0.1:${server.address().port}`,
+        `localhost:${server.address().port}`,
+      ];
+      if (!allowedHosts.includes(host))
+        return send(403, "text/plain", "Local access required");
+      const path = new URL(req.url, "http://localhost").pathname;
+      const action = /^\/api\/live\/(reset|fix|watch)$/.exec(path);
+      if (req.method === "POST" && action) {
+        if (
+          req.headers.origin !== `http://${host}` ||
+          req.headers["x-wallet-action-token"] !== actionToken
+        )
+          return send(
+            403,
+            "application/json",
+            JSON.stringify({
+              error: "Reload this local page before trying again.",
+            }),
+          );
+        const run = getRun();
+        if (req.headers["x-wallet-run"] !== (run?.id ?? "none"))
+          return send(
+            409,
+            "application/json",
+            JSON.stringify({
+              error: "The active demo changed. Refresh and try again.",
+            }),
+          );
+        if (operation.running)
+          return send(
+            409,
+            "application/json",
+            JSON.stringify({ error: "A demo action is already running." }),
+          );
+        const command = action[1];
+        if (command === "fix" && run?.phase !== "bug_confirmed")
+          return send(
+            409,
+            "application/json",
+            JSON.stringify({
+              error: "Wait for the bug to be confirmed before pushing the fix.",
+            }),
+          );
+        if (
+          command === "watch" &&
+          (!run || ["passed", "bug_confirmed"].includes(run.phase))
+        )
+          return send(
+            409,
+            "application/json",
+            JSON.stringify({ error: "There is no pending review to resume." }),
+          );
+        if (
+          command === "reset" &&
+          run &&
+          ["preparing", "fix_preparing"].includes(run.phase)
+        )
+          return send(
+            409,
+            "application/json",
+            JSON.stringify({
+              error: "Resume the interrupted action before resetting.",
+            }),
+          );
+        operation = { running: true, command, error: null };
+        try {
+          const child = startCommand(command);
+          child.stdout?.on("data", (chunk) => process.stdout.write(chunk));
+          child.stderr?.on("data", (chunk) => process.stderr.write(chunk));
+          child.once("error", () => {
+            operation = {
+              running: false,
+              command,
+              error:
+                "The demo command could not start. Check that GitHub and the local engine are available, then retry.",
+            };
+          });
+          child.once("close", (code) => {
+            operation = {
+              running: false,
+              command,
+              error:
+                code === 0
+                  ? null
+                  : "The action stopped before completion. Check the status below, then resume or retry.",
+            };
+          });
+        } catch {
+          operation = {
+            running: false,
+            command,
+            error: "The demo command could not start.",
+          };
+          return send(
+            503,
+            "application/json",
+            JSON.stringify({ error: operation.error }),
+          );
+        }
+        return send(
+          202,
+          "application/json",
+          JSON.stringify({ accepted: true, operation }),
+        );
+      }
       if (req.method !== "GET")
         return send(405, "text/plain", "Method not allowed");
-      const path = new URL(req.url, "http://localhost").pathname;
       const files = {
         "/": "index.html",
         "/client.mjs": "client.mjs",
@@ -132,10 +247,18 @@ export function createWalletServer() {
       if (path === "/api/revisions")
         return send(200, "application/json", JSON.stringify(revisions()));
       if (path === "/api/live")
-        return send(200, "application/json", JSON.stringify(liveData()));
+        return send(
+          200,
+          "application/json",
+          JSON.stringify({
+            ...liveData(getRun),
+            operation,
+            action_token: actionToken,
+          }),
+        );
       const liveMatch = /^\/live-source\/([a-f0-9]{40})\.mjs$/.exec(path);
       if (liveMatch) {
-        const revision = liveData().revisions.find(
+        const revision = liveData(getRun).revisions.find(
           (r) => r.sha === liveMatch[1],
         );
         if (!revision)
@@ -180,6 +303,7 @@ export function createWalletServer() {
       );
     }
   });
+  return server;
 }
 if (
   process.argv[1] &&

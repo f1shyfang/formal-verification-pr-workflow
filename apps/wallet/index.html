@@ -338,8 +338,18 @@
         <h2>Live PR workflow</h2>
         <p id="liveStatus" role="status"></p>
         <p id="liveNext"></p>
+        <div class="actions">
+          <button id="resetDemo" type="button" disabled>Reset demo</button>
+          <button id="pushFix" type="button" class="primary" disabled>
+            Push fix
+          </button>
+          <button id="resumeDemo" type="button" hidden>
+            Resume verification
+          </button>
+        </div>
+        <p id="actionError" role="alert" hidden></p>
         <small
-          >Updates while the presenter command is running. Previous runs stay
+          >Reset opens a fresh buggy PR. Previous PRs and evidence stay
           preserved.</small
         >
       </section>

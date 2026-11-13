@@ -1,5 +1,13 @@
 # Resettable live wallet demo
 
+## Present entirely in the browser
+
+Start the wallet server once with `npm run wallet`, then open http://127.0.0.1:4324/?live=1. Click **Reset demo** to open a fresh buggy PR and watch verification. When the source-confirmed violation appears, click **Push fix**. The page follows the new revision until its passing result and advisory are published. Use **Resume verification** if a run stops or times out.
+
+Actions run on the local server and continue if the tab is closed. The server keeps GitHub and engine credentials private. Requests must originate from the local app, carry its action token, and match the current run. Duplicate clicks are rejected while an action runs. Old runs remain intact.
+
+## Terminal alternative
+
 Keep the existing local verification engine and GitHub webhook running. Use Node 22.23.2 (`nvm use`) and authenticated `gh`. The approved contract and the engine’s model spending limits stay unchanged.
 
 Start the wallet once in a terminal:

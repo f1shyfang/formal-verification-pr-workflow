@@ -2,6 +2,9 @@ import { money, purchaseInputs } from "./money.mjs";
 const $ = (id) => document.getElementById(id);
 const live = new URLSearchParams(location.search).has("live");
 let seenRun, seenLatest, evidenceSignature;
+let actionToken,
+  activeRun = "none",
+  submitting = false;
 let revisions = [],
   selected,
   calculate,
@@ -227,6 +230,39 @@ $("copyNote").onclick = async () => {
     $("copyStatus").textContent = " Select and copy the note above.";
   }
 };
+async function runAction(command) {
+  if (submitting || !actionToken) return;
+  submitting = true;
+  for (const id of ["resetDemo", "pushFix", "resumeDemo"])
+    $(id).disabled = true;
+  $("actionError").hidden = true;
+  try {
+    const response = await fetch(`/api/live/${command}`, {
+      method: "POST",
+      headers: {
+        "x-wallet-action-token": actionToken,
+        "x-wallet-run": activeRun,
+      },
+    });
+    const result = await response.json();
+    if (!response.ok)
+      throw Error(result.error ?? "Could not start the action.");
+    $("liveStatus").textContent =
+      command === "reset"
+        ? "Creating a fresh buggy PR…"
+        : command === "fix"
+          ? "Pushing the correction…"
+          : "Resuming verification…";
+  } catch (e) {
+    $("actionError").textContent = e.message;
+    $("actionError").hidden = false;
+  } finally {
+    submitting = false;
+  }
+}
+$("resetDemo").onclick = () => runAction("reset");
+$("pushFix").onclick = () => runAction("fix");
+$("resumeDemo").onclick = () => runAction("watch");
 async function refresh() {
   try {
     const response = await fetch(live ? "/api/live" : "/api/revisions");
@@ -236,17 +272,39 @@ async function refresh() {
       $("modeLabel").textContent =
         "Live PR session · real verification results";
       $("demoNote").textContent =
-        "The wallet executes the exact Git revision shown. Status updates come from the running presenter command; outcomes appear only after the engine records them. Local previews do not move money.";
+        "The wallet executes the exact Git revision shown. Status updates come from the local verification workflow; outcomes appear only after the engine records them. Local previews do not move money.";
       $("livePanel").hidden = false;
       $("liveStatus").textContent =
-        data.run?.message ??
-        "No active live run. Start a fresh buggy PR from the terminal.";
-      $("liveNext").textContent =
-        !data.run || data.run.phase === "passed"
-          ? "Start again: npm run wallet:reset"
-          : data.run.phase === "bug_confirmed"
-            ? "When ready, push the fix: npm run wallet:fix"
-            : "Keep the presenter command running. Resume after interruption: npm run wallet:watch";
+        data.run?.message ?? "No active live run. Choose Reset demo to start.";
+      actionToken = data.action_token;
+      activeRun = data.run?.id ?? "none";
+      const busy = submitting || data.operation.running;
+      const phase = data.run?.phase;
+      $("resetDemo").disabled =
+        busy || ["preparing", "fix_preparing"].includes(phase);
+      $("pushFix").disabled = busy || phase !== "bug_confirmed";
+      $("resumeDemo").hidden =
+        !data.run || ["passed", "bug_confirmed"].includes(phase) || busy;
+      $("resumeDemo").disabled = busy;
+      $("resetDemo").textContent =
+        data.operation.running && data.operation.command === "reset"
+          ? "Resetting demo…"
+          : "Reset demo";
+      $("pushFix").textContent =
+        data.operation.running && data.operation.command === "fix"
+          ? "Verifying fix…"
+          : "Push fix";
+      if (data.operation.error) {
+        $("actionError").textContent = data.operation.error;
+        $("actionError").hidden = false;
+      }
+      $("liveNext").textContent = busy
+        ? "Watching real verification and GitHub publication. You can stay on this page."
+        : phase === "bug_confirmed"
+          ? "The bug is confirmed. Push the fix when you are ready."
+          : !data.run || phase === "passed"
+            ? "Reset demo to start a fresh presentation."
+            : "Resume verification to continue watching this PR.";
       $("rawLink").href = "/api/live";
     }
     $("loadError").hidden = true;
@@ -263,7 +321,7 @@ async function refresh() {
       selected = null;
       calculate = null;
       $("reviewStatus").textContent = "No active PR";
-      $("revision").textContent = "Run npm run wallet:reset";
+      $("revision").textContent = "Choose Reset demo";
       $("original").disabled = true;
       $("fixed").disabled = true;
       $("purchase").querySelector("button").disabled = true;
@@ -296,6 +354,9 @@ async function refresh() {
     }
     await select(next.some((r) => r.phase === phase) ? phase : next[0].phase);
   } catch (e) {
+    if (live)
+      for (const id of ["resetDemo", "pushFix", "resumeDemo"])
+        $(id).disabled = true;
     $("loadError").hidden = false;
     $("loadError").textContent =
       "Could not refresh evidence. " +

@@ -70,3 +70,65 @@ test("captured stages preserve the contract and the actual bug-to-fix outcome", 
   assert.equal(bug.bundle.baseline.status, "verified");
   assert.equal(fix.bundle.baseline.status, "verified");
 });
+
+test("browser actions require same-origin authorization, current run, and valid phase", async () => {
+  const { EventEmitter } = await import("node:events");
+  let run = { id: "test-run", phase: "bug_pushed", message: "Waiting" };
+  const children = [],
+    commands = [];
+  const server = createWalletServer({
+    getRun: () => run,
+    startCommand: (command) => {
+      commands.push(command);
+      const child = new EventEmitter();
+      children.push(child);
+      return child;
+    },
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const data = await (await fetch(base + "/api/live")).json();
+    const headers = {
+      origin: base,
+      "x-wallet-action-token": data.action_token,
+      "x-wallet-run": "test-run",
+    };
+    const post = (action, overrides = {}) =>
+      fetch(base + "/api/live/" + action, {
+        method: "POST",
+        headers: { ...headers, ...overrides },
+      });
+    assert.equal(
+      (await post("reset", { origin: "https://example.com" })).status,
+      403,
+    );
+    assert.equal(
+      (await post("reset", { "x-wallet-action-token": "wrong" })).status,
+      403,
+    );
+    assert.equal(
+      (await post("reset", { "x-wallet-run": "old-run" })).status,
+      409,
+    );
+    assert.equal((await post("fix")).status, 409);
+    assert.equal(commands.length, 0);
+    run = { ...run, phase: "bug_confirmed" };
+    assert.equal((await post("fix")).status, 202);
+    assert.deepEqual(commands, ["fix"]);
+    assert.equal((await post("reset")).status, 409);
+    children[0].emit("close", 1);
+    const failed = await (await fetch(base + "/api/live")).json();
+    assert.equal(failed.operation.running, false);
+    assert.ok(failed.operation.error);
+    run = { ...run, phase: "fix_pushed" };
+    assert.equal((await post("watch")).status, 202);
+    children[1].emit("close", 0);
+    run = { ...run, phase: "passed" };
+    assert.equal((await post("reset")).status, 202);
+    children[2].emit("close", 0);
+    assert.deepEqual(commands, ["fix", "watch", "reset"]);
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
