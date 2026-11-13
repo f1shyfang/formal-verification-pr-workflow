@@ -1,0 +1,130 @@
+{
+  "head_sha": "f122cc872d2281a96f0c76aa61fa245c72333e5c",
+  "before": {
+    "reviews": 9,
+    "reservations": 14,
+    "reserved_usd": 0.0176797
+  },
+  "crash": {
+    "time": 1794573358.881393,
+    "engine_pid": 11516,
+    "signal": "SIGKILL",
+    "observed_review": {
+      "id": "b47631761904b523aec84f8850f21aae4ea1af3abe756174e3f9895537cb58ad",
+      "execution": "running",
+      "attempt_count": 1,
+      "fence": 1,
+      "lease_until": "2026-11-13T23:37:28.756266+11:00",
+      "head_sha": "f122cc872d2281a96f0c76aa61fa245c72333e5c"
+    },
+    "active_solver_children": [
+      {
+        "pid": 20980,
+        "args": "/Users/mf/.nvm/versions/node/v22.23.2/bin/node --max-old-space-size=512 --import tsx /Users/mf/dev/formal-verfication-pr-workflow/packages/verifier/solver-worker.ts"
+      },
+      {
+        "pid": 20982,
+        "args": "/Users/mf/.nvm/versions/node/v22.23.2/bin/node --max-old-space-size=512 --import tsx /Users/mf/dev/formal-verfication-pr-workflow/packages/verifier/solver-worker.ts"
+      }
+    ],
+    "reservations_at_crash": 14
+  },
+  "automatic_recovery": {
+    "healthy_after_ms": 6101,
+    "engine_pid": 21073
+  },
+  "recovered_review": {
+    "id": "b47631761904b523aec84f8850f21aae4ea1af3abe756174e3f9895537cb58ad",
+    "head_sha": "f122cc872d2281a96f0c76aa61fa245c72333e5c",
+    "execution": "completed",
+    "publication": "published",
+    "attempt_count": 2,
+    "fence": 2,
+    "manual_retry_count": 0,
+    "created_at": "2026-11-13T23:35:58.747697+11:00",
+    "updated_at": "2026-11-13T23:37:38.149444+11:00"
+  },
+  "receipt_recovery_complete_after_crash_ms": 102320,
+  "after": {
+    "reviews": 10,
+    "reservations": 16,
+    "reserved_usd": 0.0201985
+  },
+  "observed_at": "2026-11-13T12:38:22.167789+00:00",
+  "provenance": "Real git push -> GitHub synchronize delivery -> local review running with two active solver children -> engine SIGKILL -> launchd restart -> natural 90-second lease expiry -> same review reclaimed -> automatic publication. No lease edits, manual retries or synthetic webhook triggers.",
+  "delivery": {
+    "id": "3853816934848020480",
+    "guid": "c3e23de0-df5e-11f1-9d4f-a2129425ab75",
+    "delivered_at": "2026-11-13T12:35:54.996Z",
+    "redelivery": false,
+    "duration": 0.59,
+    "status": "OK",
+    "status_code": 202,
+    "event": "pull_request",
+    "action": "synchronize",
+    "installation_id": null,
+    "repository_id": 1456470319,
+    "url": "",
+    "throttled_at": null
+  },
+  "delivery_request_head_matches": true,
+  "inbox": {
+    "delivery_id": "c3e23de0-df5e-11f1-9d4f-a2129425ab75",
+    "event": "pull_request",
+    "action": "synchronize",
+    "state": "completed",
+    "received_at": "2026-11-13T23:35:54.835225+11:00",
+    "updated_at": "2026-11-13T23:35:58.755351+11:00"
+  },
+  "verification": {
+    "status": "inconclusive",
+    "reason": "solver child timed out",
+    "duration_ms": 5075
+  },
+  "baseline": "inconclusive",
+  "ai_review": {
+    "status": "complete",
+    "cost_usd": 7.9e-05,
+    "findings": [],
+    "model_id": "gpt-6-luna",
+    "omissions": [],
+    "duration_ms": 1895,
+    "prompt_hash": "e837933a1079dd568a5627018b31f783233f6637d2b7a4ccb29538694c0c50fd",
+    "input_tokens": 710,
+    "output_tokens": 16
+  },
+  "explanation": {
+    "text": "Verification of `remaining` is inconclusive: the solver timed out. No replay was needed, so this result neither confirms nor refutes the property that the result equals `balance - amount` under the stated assumptions.",
+    "status": "complete",
+    "cost_usd": 6.790000000000001e-05,
+    "duration_ms": 1616,
+    "input_tokens": 409,
+    "output_tokens": 54
+  },
+  "publication": {
+    "comment_id": 6851133726,
+    "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "updated_at": "2026-11-13T12:37:39Z",
+    "summary_count": 1,
+    "head_sha_present": true
+  },
+  "new_review_rows": 1,
+  "bundle_artifact_count": 1,
+  "new_model_reservations": [
+    {
+      "kind": "explanation",
+      "calls": 1,
+      "maximum_usd": 0.0006985
+    },
+    {
+      "kind": "review",
+      "calls": 1,
+      "maximum_usd": 0.0018203
+    }
+  ],
+  "estimated_incremental_cost_usd": 0.0001469,
+  "estimated_cumulative_usage_cost_usd": 0.0015432,
+  "session_cap_usd": 0.5,
+  "user_ceiling_usd": 3,
+  "scope": "Crash occurred during solver work before the first model request. No duplicate model work or reservations occurred in this exercise. This does not test a crash after the provider accepted a model request; provider invoices were not reconciled."
+}
