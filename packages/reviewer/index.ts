@@ -13,6 +13,7 @@ export interface ReviewerConfig {
   reasoningEffort?: "none" | "low" | "medium" | "high" | "xhigh" | "max";
   endpoint?: string;
   configurationHash?: string;
+  executionId?: string;
   approvedContract?: import("../contracts/index.js").ApprovedContract;
   fetch?: typeof fetch;
   maxCostUsd?: number;
@@ -139,7 +140,9 @@ async function invoke(
   const perCall = (inputBytes * rates.input + maxTokens * rates.output) / 1e6;
   const f = cfg.fetch ?? fetch;
   for (let i = 0; i < 3; i++) {
-    const reservationKey = `${key}:${kind}:${i}`;
+    const reservationKey = cfg.executionId
+      ? `${key}:${cfg.executionId}:${kind}:${i}`
+      : `${key}:${kind}:${i}`;
     if (
       perCall > cfg.maxCostUsd ||
       !(await cfg.reserveBudget({

@@ -1,0 +1,143 @@
+{
+  "observed_at": "2026-11-13T13:18:32.957851+00:00",
+  "repository": "f1shyfang/formal-verification-pr-workflow",
+  "pr": 1,
+  "head_sha": "c5e336a1c47512b6b96059de99c8222a66037630",
+  "provenance": "Authentic GitHub pull_request/edited webhook after a reversible PR title edit; initial push deliveries received 502 while temporary instrumentation was being installed. Title and original login configuration restored. No synthetic signed delivery or manual review retry.",
+  "delivery": {
+    "id": "3853822176815824896",
+    "guid": "0e869260-df64-11f1-8037-d08ad2afaa7b",
+    "delivered_at": "2026-11-13T13:13:47.604Z",
+    "redelivery": false,
+    "duration": 0.52,
+    "status": "OK",
+    "status_code": 202,
+    "event": "pull_request",
+    "action": "edited",
+    "installation_id": null,
+    "repository_id": 1456470319,
+    "url": "",
+    "throttled_at": null
+  },
+  "delivery_request_head_matches": true,
+  "interrupted_review": {
+    "id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+    "head_sha": "c5e336a1c47512b6b96059de99c8222a66037630",
+    "execution": "running",
+    "publication": "not_requested",
+    "attempt_count": 1,
+    "fence": 1,
+    "manual_retry_count": 0,
+    "lease_until": "2026-11-14T00:15:21.043305+11:00",
+    "created_at": "2026-11-14T00:13:51.009242+11:00",
+    "updated_at": "2026-11-14T00:13:54.999743+11:00"
+  },
+  "transport_events": [
+    {
+      "time": "2026-11-13T13:13:55.079Z",
+      "pid": 56155,
+      "event": "request_body_sent",
+      "kind": "review",
+      "origin": "https://api.openai.com",
+      "path": "/v1/chat/completions"
+    },
+    {
+      "time": "2026-11-13T13:13:55.182Z",
+      "pid": 56155,
+      "event": "engine_sigkill",
+      "kind": "review",
+      "request_body_sent": true,
+      "response_headers_received": false
+    },
+    {
+      "time": "2026-11-13T13:15:26.865Z",
+      "pid": 57436,
+      "event": "request_body_sent",
+      "kind": "explanation",
+      "origin": "https://api.openai.com",
+      "path": "/v1/chat/completions"
+    },
+    {
+      "time": "2026-11-13T13:15:28.767Z",
+      "pid": 57436,
+      "event": "response_headers",
+      "kind": "explanation",
+      "status": 200
+    }
+  ],
+  "recovery": {
+    "same_review_id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+    "attempt_count": 2,
+    "fence": 2,
+    "manual_retries": 0,
+    "publication": "published",
+    "crash_to_publication_ms": 93601,
+    "new_review_rows_for_head": 1,
+    "review_requests_sent": 1,
+    "explanation_requests_sent": 1,
+    "verification": "verified",
+    "ai_review": {
+      "reason": "Prior AI request may have been charged; its response is unavailable. Automatic resend blocked to prevent duplicate charges.",
+      "status": "failed",
+      "cost_usd": null,
+      "coverage": {
+        "files": 1,
+        "batches": 1,
+        "changed_lines": 0,
+        "completed_batches": 0
+      },
+      "findings": [],
+      "model_id": "gpt-6-luna",
+      "omissions": [],
+      "duration_ms": 8,
+      "prompt_hash": "112e7c801a6246bbe81118e60350d5e57af3c1be326fac360397f91aa59bae4c",
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "explanation": {
+      "text": "Verification status: verified for `remaining` at revision `c5e336a1c47512b6b96059de99c8222a66037630`. Under the stated assumptions\u2014`balance` is between 0 and 1,000,000, and `amount` is between 0 and `balance`\u2014the result equals `balance - amount`. Replay was not needed.",
+      "status": "complete",
+      "cost_usd": 8.6e-05,
+      "duration_ms": 2021,
+      "input_tokens": 400,
+      "output_tokens": 92
+    }
+  },
+  "publication": {
+    "comment_id": 6851133726,
+    "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "updated_at": "2026-11-13T13:15:30Z",
+    "summary_count": 1,
+    "head_sha_present": true
+  },
+  "model_reservations_for_test": [
+    {
+      "kind": "review",
+      "maximum_usd": 0.0018463,
+      "state": "uncertain",
+      "created_at": "2026-11-14T00:13:55.005583+11:00"
+    },
+    {
+      "kind": "explanation",
+      "maximum_usd": 0.0006942999999999999,
+      "state": "reserved",
+      "created_at": "2026-11-14T00:15:26.75857+11:00"
+    }
+  ],
+  "test_reserved_usd": 0.0025405999999999996,
+  "interrupted_call_actual_charge_usd": null,
+  "billing_conclusion": "No duplicate review dispatch or reservation. The original in-flight request may have been billed; its response and usage were lost. This test does not reconcile provider invoices. Its full conservative reservation remains counted.",
+  "cumulative_budget_snapshot": {
+    "reservations": 109,
+    "reserved_usd": 0.1869948
+  },
+  "session_cap_usd": 0.5,
+  "user_ceiling_usd": 3,
+  "concurrent_work": "Cumulative ledger includes other PR reviews during this test; only the two reservations scoped to this review are attributed to this exercise.",
+  "crash_probe_removed": true,
+  "launch_configuration_restored": true,
+  "validation": {
+    "committed_source_snapshot": "typecheck and 18 focused engine/reviewer/billing tests passed, with local PostgreSQL and no skips",
+    "working_source_snapshot": "typecheck and 21 distinct focused tests passed across the engine, reviewer and billing suites"
+  }
+}

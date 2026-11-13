@@ -23,16 +23,18 @@ import {
   type ReviewerConfig,
 } from "../../packages/reviewer/index.js";
 import { publishLatest } from "./publication.js";
+import { reserveModelBudget } from "./model-billing.js";
 export type EngineAdapters = {
   fetchSnapshot: (repo: number, pr: number) => Promise<ReviewSnapshot>;
   verify: (
     source: unknown,
     contract: ApprovedContract,
   ) => Promise<VerificationResult>;
-  review: (snapshot: ReviewSnapshot) => Promise<unknown>;
+  review: (snapshot: ReviewSnapshot, executionId: string) => Promise<unknown>;
   explain: (
     snapshot: ReviewSnapshot,
     result: VerificationResult,
+    executionId: string,
   ) => Promise<unknown>;
   contractFor: (path: string, fn: string) => Promise<ApprovedContract>;
   configurationHash: string;
@@ -161,7 +163,7 @@ export async function processNext(
     ]);
     let ai: any, explanation: any;
     try {
-      ai = await a.review(snapshot);
+      ai = await a.review(snapshot, `${job.id}:${job.fence}`);
     } catch (e) {
       ai = {
         status: "failed",
@@ -177,7 +179,11 @@ export async function processNext(
       };
     }
     try {
-      explanation = await a.explain(snapshot, verification);
+      explanation = await a.explain(
+        snapshot,
+        verification,
+        `${job.id}:${job.fence}`,
+      );
     } catch (e) {
       explanation = {
         status: "failed",
@@ -366,9 +372,22 @@ export async function loadAdapters(store: Store) {
       fetchSnapshot: (r: number, p: number) =>
         fetchSnapshot(gh, r, p, repo, contract.path),
       verify: (s: any, c: ApprovedContract) => verifyFunction(s, c),
-      review: (s: ReviewSnapshot) => reviewWithCerebras(s, rc),
-      explain: (s: ReviewSnapshot, v: VerificationResult) =>
-        explainVerification(s, v, rc),
+      review: (s: ReviewSnapshot, executionId: string) =>
+        reviewWithCerebras(s, {
+          ...rc,
+          executionId,
+          reserveBudget: (r) => reserveModelBudget(store, executionId, r),
+        }),
+      explain: (
+        s: ReviewSnapshot,
+        v: VerificationResult,
+        executionId: string,
+      ) =>
+        explainVerification(s, v, {
+          ...rc,
+          executionId,
+          reserveBudget: (r) => reserveModelBudget(store, executionId, r),
+        }),
       contractFor: async () => contract,
       configurationHash: cfgHash,
       aiProvider: provider,
