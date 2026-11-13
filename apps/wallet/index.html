@@ -383,6 +383,71 @@
           padding: 12px 0;
         }
       }
+      .workflow-steps li,
+      .workflow-steps li.step-active,
+      .workflow-steps li.step-ready {
+        padding: 0;
+      }
+      .step-button {
+        display: block;
+        width: 100%;
+        height: 100%;
+        text-align: left;
+        border: 1px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        padding: 16px;
+        color: inherit;
+      }
+      .step-button[aria-pressed="true"] {
+        background: #e3ece4;
+        color: #302e29;
+        border-color: #3c6660;
+      }
+      .step-button .step-description {
+        display: block;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 7px;
+      }
+      .step-inspector {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 18px;
+      }
+      .step-inspector h3 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .step-inspector .actions {
+        justify-content: space-between;
+      }
+      .step-inspector pre {
+        white-space: pre;
+        max-width: 100%;
+      }
+      .step-inspector table {
+        table-layout: fixed;
+      }
+      .step-inspector td {
+        overflow-wrap: anywhere;
+      }
+      .inspection-sources {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      .inspection-sources > section {
+        min-width: 0;
+      }
+      @media (max-width: 800px) {
+        .inspection-sources {
+          grid-template-columns: 1fr;
+        }
+        .step-button {
+          padding: 12px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -409,11 +474,25 @@
       <section id="livePanel" class="callout" hidden>
         <h2>Live PR workflow</h2>
         <p id="liveStatus" role="status"></p>
+        <p class="muted">Select a step to inspect its code or evidence.</p>
         <ol
           id="workflowSteps"
           class="workflow-steps"
           aria-label="Live verification steps"
         ></ol>
+        <section
+          id="stepInspector"
+          class="step-inspector"
+          hidden
+          aria-labelledby="stepTitle"
+        >
+          <div class="actions">
+            <h3 id="stepTitle"></h3>
+            <button id="closeStep" type="button">Close details</button>
+          </div>
+          <p id="stepRevision" class="muted"></p>
+          <div id="stepContent"></div>
+        </section>
         <p id="progressNote" class="muted"></p>
         <details class="progress-details">
           <summary>Observed engine status</summary>

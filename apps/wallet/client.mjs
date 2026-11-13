@@ -3,6 +3,10 @@ import { money, purchaseInputs } from "./money.mjs";
 const $ = (id) => document.getElementById(id);
 const live = new URLSearchParams(location.search).has("live");
 let seenRun, seenLatest, evidenceSignature;
+let inspectedStep = null,
+  inspectorSignature,
+  latestRun = null,
+  liveRevisions = [];
 let actionToken,
   activeRun = "none",
   submitting = false;
@@ -264,6 +268,252 @@ async function runAction(command) {
 $("resetDemo").onclick = () => runAction("reset");
 $("pushFix").onclick = () => runAction("fix");
 $("resumeDemo").onclick = () => runAction("watch");
+const stepTitles = [
+  "Code change",
+  "Approved contract",
+  "Failing input",
+  "The correction",
+  "Fixed revision evidence",
+  "GitHub publication",
+];
+function contractExpression(e) {
+  if (!e) return "Not recorded";
+  if (e.op === "var") return e.name;
+  if (e.op === "int") return e.value + "n";
+  if (e.op === "bool") return String(e.value);
+  const op = {
+    eq: "=",
+    sub: "−",
+    add: "+",
+    ge: "≥",
+    le: "≤",
+    gt: ">",
+    lt: "<",
+    and: "and",
+    or: "or",
+    ne: "≠",
+  }[e.op];
+  return op && e.args?.length === 2
+    ? "(" + e.args.map(contractExpression).join(" " + op + " ") + ")"
+    : JSON.stringify(e);
+}
+function inspectStep(index, focus = false) {
+  inspectedStep = index;
+  document
+    .querySelectorAll(".step-button")
+    .forEach((button, i) =>
+      button.setAttribute("aria-pressed", String(i === index)),
+    );
+  if (index === null) {
+    $("stepInspector").hidden = true;
+    inspectorSignature = null;
+    return;
+  }
+  const list = liveRevisions,
+    bug = list.find((r) => r.phase === "bug"),
+    fix = list.find((r) => r.phase === "fix");
+  const r = index < 3 ? bug : fix,
+    b = r?.bundle,
+    v = b?.verification;
+  const signature = JSON.stringify([
+    index,
+    r,
+    bug?.source,
+    latestRun?.observed?.fix?.publication,
+  ]);
+  if (signature !== inspectorSignature) {
+    inspectorSignature = signature;
+    $("stepInspector").hidden = false;
+    $("stepTitle").textContent = stepTitles[index];
+    $("stepRevision").textContent = r
+      ? `Inspecting ${r.phase === "bug" ? "original change" : "fixed revision"} · ${r.sha}`
+      : "This revision is not available yet.";
+    const content = $("stepContent");
+    content.replaceChildren();
+    const paragraph = (text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      content.append(p);
+    };
+    const rows = (values) => {
+      const table = document.createElement("table");
+      for (const [key, value] of values) {
+        const tr = document.createElement("tr"),
+          th = document.createElement("th"),
+          td = document.createElement("td");
+        th.scope = "row";
+        th.textContent = key;
+        td.textContent = value;
+        tr.append(th, td);
+        table.append(tr);
+      }
+      content.append(table);
+    };
+    const sources = (values) => {
+      const group = document.createElement("div");
+      group.className = "inspection-sources";
+      for (const [label, code] of values) {
+        const section = document.createElement("section"),
+          h = document.createElement("h3"),
+          pre = document.createElement("pre");
+        h.textContent = label;
+        pre.className = "code";
+        pre.textContent = code ?? "Source not recorded yet.";
+        section.append(h, pre);
+        group.append(section);
+      }
+      content.append(group);
+    };
+    if (!r)
+      paragraph(
+        index < 3
+          ? "Reset demo to create the buggy PR. This step will show its actual source and evidence."
+          : "The fix has not been pushed. Once the bug is confirmed, use Push fix to create the next revision.",
+      );
+    else if (index === 0) {
+      paragraph("The extra 1n subtracts one additional cent from the wallet.");
+      sources([
+        [
+          "Recorded merge base",
+          b?.snapshot.baseline_sources?.find(
+            (s) => s.path === "demo/remaining.ts",
+          )?.content,
+        ],
+        ["Buggy PR revision", r.source],
+      ]);
+    } else if (index === 1) {
+      if (!b?.contract)
+        paragraph(
+          "The approved contract has not been captured for this revision yet. Waiting for the review evidence.",
+        );
+      else {
+        rows([
+          ["Function", b.contract.path + " / " + b.contract.function],
+          ["Required result", contractExpression(b.contract.ensures)],
+          ["Assumptions", contractExpression(b.contract.requires)],
+          [
+            "Parameter bounds",
+            b.contract.parameters
+              .map(
+                (p) =>
+                  `${p.name}: ${p.min ?? "—"} to ${p.max ?? "—"} (${p.sort})`,
+              )
+              .join("; "),
+          ],
+          ["Contract hash", b.contract_hash],
+        ]);
+        paragraph("The same approved rule must be used when checking the fix.");
+      }
+    } else if (index === 2) {
+      if (!v?.counterexample)
+        paragraph(
+          "No solver-generated failing input is recorded yet. A running check is not a confirmed bug.",
+        );
+      else {
+        const property = b.contract.ensures;
+        const subtraction =
+          property.op === "eq" &&
+          property.args?.[0]?.op === "var" &&
+          property.args[0].name === "result" &&
+          property.args?.[1]?.op === "sub" &&
+          property.args[1].args?.[0]?.name === "balance" &&
+          property.args[1].args?.[1]?.name === "amount";
+        rows([
+          [
+            "Solver-generated input",
+            Object.entries(v.counterexample)
+              .map(([key, value]) => `${key} = ${value}n`)
+              .join(", "),
+          ],
+          ["Source replay", v.replay.status],
+          [
+            "Source output",
+            v.replay.actual === undefined
+              ? "Not recorded"
+              : v.replay.actual + "n",
+          ],
+          [
+            "Required by contract",
+            subtraction
+              ? `${BigInt(v.counterexample.balance) - BigInt(v.counterexample.amount)}n (derived from the recorded rule)`
+              : contractExpression(property),
+          ],
+          ["Approved property", contractExpression(b.contract.ensures)],
+        ]);
+        paragraph(
+          "The failing input comes from the solver. Source replay records what the reviewed function actually returned.",
+        );
+      }
+    } else if (index === 3) {
+      paragraph(
+        "Compare the original reviewed source with the pushed correction. Opening this step does not push another commit.",
+      );
+      sources([
+        ["Original change", bug?.source],
+        ["Fixed revision", r.source],
+      ]);
+    } else if (index === 4) {
+      if (!v)
+        paragraph(
+          "The fix is available, but its verification result has not been captured yet.",
+        );
+      else
+        rows([
+          ["Solver result", v.status],
+          ["Source replay", v.replay.status],
+          ["Merge-base result", b.baseline.status],
+          ["Contract hash", b.contract_hash],
+          [
+            "Same contract as original",
+            bug?.bundle?.contract_hash
+              ? String(bug.bundle.contract_hash === b.contract_hash)
+              : "Original contract not captured",
+          ],
+          ["Recorded at", r.observed_at ?? "Not captured"],
+        ]);
+    } else {
+      rows([
+        [
+          "Advisory status",
+          r.publication === "Not captured"
+            ? (latestRun?.observed?.fix?.publication ?? "Not captured")
+            : r.publication,
+        ],
+        ["Reviewed revision", r.sha],
+      ]);
+      paragraph(
+        "Verification and GitHub publication are separate steps. The advisory must refer to this revision.",
+      );
+    }
+    if (r?.pr_url) {
+      const link = document.createElement("a");
+      link.href = r.pr_url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = "Open this pull request on GitHub";
+      content.append(link);
+    }
+  }
+  if (focus) {
+    $("stepTitle").tabIndex = -1;
+    $("stepTitle").focus({ preventScroll: true });
+    $("stepInspector").scrollIntoView({
+      block: "nearest",
+      behavior: "instant",
+    });
+  }
+}
+$("closeStep").onclick = () => {
+  const index = inspectedStep;
+  inspectStep(null);
+  document.querySelectorAll(".step-button")[index]?.focus();
+};
+$("stepInspector").onkeydown = (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    $("closeStep").click();
+  }
+};
 async function refresh() {
   try {
     const response = await fetch(live ? "/api/live" : "/api/revisions");
@@ -275,19 +525,29 @@ async function refresh() {
       $("demoNote").textContent =
         "The wallet executes the exact Git revision shown. Status updates come from the local verification workflow; outcomes appear only after the engine records them. Local previews do not move money.";
       $("livePanel").hidden = false;
+      if (latestRun?.id !== data.run?.id) inspectStep(null);
+      latestRun = data.run;
+      liveRevisions = data.revisions;
       const progress = workflowProgress(data.run, data.operation);
       if ($("liveStatus").textContent !== progress.headline)
         $("liveStatus").textContent = progress.headline;
       const progressKey = JSON.stringify(progress.steps);
       if ($("workflowSteps").dataset.key !== progressKey) {
         $("workflowSteps").dataset.key = progressKey;
+        const focusedStep = document.activeElement?.dataset?.stepIndex;
         $("workflowSteps").replaceChildren();
         progress.steps.forEach((step, index) => {
           const li = document.createElement("li");
           li.className = "step-" + step.state;
           if (["active", "ready", "attention"].includes(step.state))
             li.setAttribute("aria-current", "step");
-          const heading = document.createElement("div");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "step-button";
+          button.dataset.stepIndex = String(index);
+          button.setAttribute("aria-pressed", String(inspectedStep === index));
+          button.onclick = () => inspectStep(index, true);
+          const heading = document.createElement("span");
           heading.className = "step-heading";
           const title = document.createElement("strong");
           title.textContent = `${index + 1}. ${step.title}`;
@@ -301,12 +561,19 @@ async function refresh() {
             attention: "Needs attention",
           }[step.state];
           heading.append(title, status);
-          const description = document.createElement("p");
+          const description = document.createElement("span");
+          description.className = "step-description";
           description.textContent = step.detail;
-          li.append(heading, description);
+          button.append(heading, description);
+          li.append(button);
           $("workflowSteps").append(li);
         });
+        if (focusedStep !== undefined)
+          document
+            .querySelectorAll(".step-button")
+            [Number(focusedStep)]?.focus({ preventScroll: true });
       }
+      if (inspectedStep !== null) inspectStep(inspectedStep);
       $("engineStatus").textContent =
         data.run?.message ?? "No review has been started.";
       $("progressNote").textContent = data.run?.last_checked_at
