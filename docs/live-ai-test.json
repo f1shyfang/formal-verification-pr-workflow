@@ -1,0 +1,60 @@
+{
+  "observed_at": "2026-11-13T11:23:27.341Z",
+  "provenance": "Live OpenAI calls on real controlled PR with local engine and reconciliation CLI; not GitHub webhook transport evidence",
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "none",
+  "review_id": "085d92eb957322d6b904361e0e38c10564e60068d9dc6cfc6a1486b7a552c537",
+  "head_sha": "467587ac695ad13f668e61faacf544ebe73d670d",
+  "base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+  "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+  "baseline": "verified",
+  "verification": "verified",
+  "ai_review": {
+    "status": "complete",
+    "findings": [],
+    "input_tokens": 705,
+    "output_tokens": 16,
+    "duration_ms": 2279,
+    "estimated_cost_usd": 7.85e-5
+  },
+  "explanation": {
+    "status": "complete",
+    "text": "Verification status: verified for `remaining` in `demo/remaining.ts` at revision `467587ac695ad13f668e61faacf544ebe73d670d`. Under the stated assumptions\u2014`balance` is between 0 and 1,000,000, and `amount` is between 0 and `balance`\u2014the result equals `balance - amount`. Replay was not needed. Verification duration: 750 ms.",
+    "input_tokens": 343,
+    "output_tokens": 101,
+    "duration_ms": 2123,
+    "estimated_cost_usd": 8.480000000000001e-5
+  },
+  "total_estimated_cost_usd": 0.0001633,
+  "pricing": {
+    "input_per_million_usd": 0.1,
+    "output_per_million_usd": 0.5,
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "note": "Usage-based standard-rate estimate; not an account invoice reconciliation"
+  },
+  "budget": {
+    "reservations": 2,
+    "reserved_usd": 0.0024829,
+    "session_cap_usd": 0.5,
+    "per_review_cap_usd": 0.05,
+    "user_ceiling_usd": 3,
+    "duplicate_additional_reservations": 0
+  },
+  "publication": {
+    "status": "published",
+    "comment_id": 6851133726,
+    "url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "summary_count": 1
+  },
+  "dashboard": {
+    "unauthorized_status": 401,
+    "authorized_status": 200,
+    "ai_review_status": "complete"
+  },
+  "credential": {
+    "file": ".env.local",
+    "git_ignored": true,
+    "permissions_octal": "0600"
+  }
+}

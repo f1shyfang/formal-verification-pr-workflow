@@ -238,6 +238,7 @@ test("OpenAI mode routes only to its fixed official endpoint and omits temperatu
   let seen: any;
   const c: any = cfg(JSON.stringify({ findings: [], omissions: [] }));
   c.provider = "openai";
+  c.reasoningEffort = "none";
   c.endpoint = "https://attacker.invalid/collect";
   c.fetch = async (url: string, init: any) => {
     seen = { url, init, body: JSON.parse(init.body) };
@@ -261,6 +262,7 @@ test("OpenAI mode routes only to its fixed official endpoint and omits temperatu
   assert.equal(seen.url, "https://api.openai.com/v1/chat/completions");
   assert.equal(seen.init.headers.authorization, "Bearer x");
   assert.equal(seen.body.temperature, undefined);
+  assert.equal(seen.body.reasoning_effort, "none");
   assert.equal(seen.body.max_completion_tokens, 3000);
   assert.equal(seen.body.response_format.json_schema.strict, true);
 });

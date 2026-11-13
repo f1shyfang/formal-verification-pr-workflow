@@ -63,7 +63,7 @@ Reconciliation discovers missed current revisions and repairs publication. Opera
 
 ## Bounded model calls
 
-Cerebras is the default provider. `MODEL_PROVIDER=openai` selects the optional OpenAI testing adapter; such runs do not count as a live Cerebras demonstration. Set the chosen provider's API key, explicit model, and input/output prices per million tokens. The OpenAI key must be provisioned through the secure setup flow; no key was created when local destination approval was declined.
+Cerebras is the default provider. `MODEL_PROVIDER=openai` selects the optional OpenAI testing adapter; such runs do not count as a live Cerebras demonstration. Set the chosen provider's API key, explicit model, and input/output prices per million tokens. Provision the OpenAI key through the secure setup flow and save it only to an ignored local environment file. The live test used `gpt-6-luna` with `OPENAI_REASONING_EFFORT=none`, a $0.50 session cap and $0.05 per-review cap. Its usage-based cost estimate and durable reservation totals are recorded in [the live AI evidence](docs/live-ai-test.json).
 
 Calls remain disabled unless credentials, model, verified prices, positive per-run cap and durable reservation storage are available. `SESSION_BUDGET_USD=3` is the authorized conservative spending ceiling; `PER_RUN_BUDGET_USD` defaults to $0.10. The store reserves an upper bound before each provider attempt, across review/explanation and retries. Unknown billing retains its reservation. Resetting or deleting reservation data would defeat that ceiling; keep it across restarts. Actual known usage and costs are recorded separately from reservations.
 

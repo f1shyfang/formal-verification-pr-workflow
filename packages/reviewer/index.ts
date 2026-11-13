@@ -10,6 +10,7 @@ export interface ReviewerConfig {
   provider?: "cerebras" | "openai";
   apiKey?: string;
   model?: string;
+  reasoningEffort?: "none" | "low" | "medium" | "high" | "xhigh" | "max";
   endpoint?: string;
   configurationHash?: string;
   approvedContract?: import("../contracts/index.js").ApprovedContract;
@@ -129,6 +130,8 @@ async function invoke(
     },
   };
   if (provider === "cerebras") request.temperature = 0;
+  if (provider === "openai" && cfg.reasoningEffort)
+    request.reasoning_effort = cfg.reasoningEffort;
   const body = JSON.stringify(request);
   const inputBytes = Buffer.byteLength(body);
   if (inputBytes > (kind === "review" ? 24_000 : 4_000))

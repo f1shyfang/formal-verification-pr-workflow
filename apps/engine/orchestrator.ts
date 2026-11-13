@@ -303,10 +303,18 @@ export async function loadAdapters(store: Store) {
   const prefix = provider === "openai" ? "OPENAI" : "CEREBRAS",
     model = process.env[`${prefix}_MODEL`] ?? "",
     apiKey = process.env[`${prefix}_API_KEY`];
+  const reasoningEffort =
+    provider === "openai" ? process.env.OPENAI_REASONING_EFFORT : undefined;
+  if (
+    reasoningEffort &&
+    !["none", "low", "medium", "high", "xhigh", "max"].includes(reasoningEffort)
+  )
+    throw new Error("Unsupported OPENAI_REASONING_EFFORT");
   const cfgHash = hash({
     contract,
     provider,
     model,
+    reasoningEffort,
     review_prompt: REVIEW_PROMPT_HASH,
     explanation_prompt: EXPLANATION_PROMPT_HASH,
     translator: "strict-ts-bigint-1",
@@ -340,6 +348,7 @@ export async function loadAdapters(store: Store) {
     provider,
     apiKey,
     model,
+    reasoningEffort: reasoningEffort as ReviewerConfig["reasoningEffort"],
     configurationHash: cfgHash,
     approvedContract: contract,
     pricePerMillion,
