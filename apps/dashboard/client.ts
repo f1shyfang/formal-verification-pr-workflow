@@ -31,6 +31,7 @@ const state = {
   focus: false,
   mobileList: false,
   split: true,
+  compare: '',
   queue: false,
   search: '',
   filter: 'All',
@@ -560,6 +561,90 @@ function findingWorkspace(b) {
   w.prepend(back);
   app.append(w);
 }
+function findingChanges(before, after) {
+  const key = f => JSON.stringify([f.path, f.category, f.trigger]);
+  const remaining = new Map((before.findings ?? []).map(f => [key(f), f]));
+  const rows = [];
+  for (const finding of after.findings ?? []) {
+    const old = remaining.get(key(finding));
+    remaining.delete(key(finding));
+    rows.push({status: !old ? 'New' : JSON.stringify(old) === JSON.stringify(finding) ? 'Unchanged' : 'Updated', before: old, after: finding});
+  }
+  for (const finding of remaining.values()) rows.push({status:'No longer reported', before:finding});
+  return rows;
+}
+function comparisonPicker(page) {
+  const label = el('label', undefined, 'source-toolbar');
+  label.append(el('span', 'Compare with'));
+  const select = el('select', undefined, 'file-select');
+  select.setAttribute('aria-label', 'Comparison revision');
+  const base = el('option', 'Merge base'); base.value = ''; select.append(base);
+  for (const item of revisionOptions(current()).filter(x => x.id !== state.selected)) {
+    const option = el('option', item.label); option.value = item.id; select.append(option);
+  }
+  select.value = state.compare;
+  select.onchange = async () => {state.compare = select.value; state.signature = ''; render(); await refresh();};
+  label.append(select);
+  page.append(label);
+}
+function compareReviews(page, before, data) {
+  if (!data?.bundle) {
+    page.append(el('p', data ? 'This run has no completed results yet.' : 'Loading comparison…', 'notice-inline'));
+    app.append(page); return;
+  }
+  const after = data.bundle;
+  const left = short(before.snapshot.identity.head_sha), right = short(after.snapshot.identity.head_sha);
+  const summary = section(page, left + ' → ' + right);
+  table(summary, ['Evidence', left, right], [
+    ['Solver outcome', outcome(before.verification)[0], outcome(after.verification)[0]],
+    ['Source replay', replayLabel(before.verification), replayLabel(after.verification)],
+    ['Counterexample inputs', JSON.stringify(before.verification.counterexample ?? null), JSON.stringify(after.verification.counterexample ?? null)],
+    ['Source output', before.verification.replay?.actual ?? 'Not recorded', after.verification.replay?.actual ?? 'Not recorded'],
+    ['Solver reason', before.verification.reason ?? 'None', after.verification.reason ?? 'None'],
+    ['Contract', before.verification.contract_hash, after.verification.contract_hash],
+    ['Solver version', before.verification.solver_version, after.verification.solver_version],
+    ['AI review', aiStatus(before.ai_review), aiStatus(after.ai_review)],
+    ['AI model', before.ai_review.model_id, after.ai_review.model_id],
+    ['AI coverage', coverageLabel(before.ai_review), coverageLabel(after.ai_review)],
+    ['AI omissions', (before.ai_review.omissions ?? []).join('; ') || 'None', (after.ai_review.omissions ?? []).join('; ') || 'None'],
+    ['AI findings', before.ai_review.findings.length, after.ai_review.findings.length]
+  ]);
+  if (before.verification.contract_hash !== after.verification.contract_hash || before.verification.solver_version !== after.verification.solver_version || before.verification.translator_version !== after.verification.translator_version)
+    summary.append(el('p', 'Solver configurations differ; these outcomes do not establish a regression.', 'notice-inline'));
+  if (before.ai_review.prompt_hash !== after.ai_review.prompt_hash || before.ai_review.model_id !== after.ai_review.model_id)
+    summary.append(el('p', 'AI model or review instructions changed between these runs.', 'notice-inline'));
+  if (['queued','running'].includes(data.review.execution)) summary.append(el('p', 'Comparison run is in progress. Showing its previous completed evidence.', 'notice-inline'));
+  disclosure(summary, left + ' · solver evidence', JSON.stringify(before.verification, null, 2), 'compare-solver-before');
+  disclosure(summary, right + ' · solver evidence', JSON.stringify(after.verification, null, 2), 'compare-solver-after');
+  const findings = section(page, 'AI finding changes');
+  const changes = findingChanges(before.ai_review, after.ai_review);
+  if (!changes.length) findings.append(el('p', 'Neither run reported AI findings.'));
+  else for (const change of changes) {
+    const f = change.after ?? change.before;
+    const item = section(findings, change.status + ' · ' + f.path);
+    table(item, ['Finding', left, right], ['line','severity','trigger','expected','actual','explanation'].map(key => [human(key), change.before?.[key] ?? 'Not reported', change.after?.[key] ?? 'Not reported']));
+  }
+  if (changes.some(c => c.status === 'No longer reported')) findings.append(el('p', 'No longer reported means absent from the later AI output; it does not prove a fix.', 'muted'));
+  const paths = [...new Set([...before.snapshot.sources, ...after.snapshot.sources].map(s => s.path))];
+  const files = el('label', undefined, 'source-toolbar'); files.append(el('span', 'Compare file'));
+  const select = el('select'); select.setAttribute('aria-label', 'Compare file');
+  for (const path of paths) {const o=el('option',path);o.value=path;select.append(o);}
+  if (!paths.includes(state.file)) state.file = paths[0] ?? '';
+  select.value=state.file;select.onchange=()=>{state.file=select.value;render();};files.append(select);page.append(files);
+  const grid=el('div',undefined,'comparison-grid');
+  for(const [label,b] of [[left,before],[right,after]]) {
+    const pane=el('section',undefined,'source-region');pane.append(el('h2',label+' · '+state.file,'pane-heading'));
+    const source=b.snapshot.sources.find(s=>s.path===state.file);
+    if(source) renderCode(pane,source,b,'revision-'+label,true);
+    else pane.append(el('p','File not present in this recorded snapshot.','notice-inline'));
+    grid.append(pane);
+  }
+  page.append(grid);app.append(page);
+}
+function coverageLabel(ai) {
+  const c=ai.coverage;
+  return c ? c.completed_batches + '/' + c.batches + ' batches · ' + c.files + ' files · ' + c.changed_lines + ' changed lines' : 'Not recorded';
+}
 function changes(b) {
   const page = el('section', undefined, 'content-page');
   const header = el('div', undefined, 'comparison-meta');
@@ -576,8 +661,10 @@ function changes(b) {
     n.setAttribute('aria-pressed', String(state.split === value));
     controls.append(n);
   }
-  header.append(controls);
+  if (!state.compare) header.append(controls);
   page.append(header);
+  comparisonPicker(page);
+  if (state.compare) { compareReviews(page, b, state.cache.get(state.compare)); return; }
   const files = el('label', undefined, 'source-toolbar');
   files.append(el('span', 'Compare file'));
   const select = el('select', undefined, 'file-select');
@@ -1297,6 +1384,7 @@ function healthy() {
 async function selectReview(id) {
   remember();
   state.selected = id;
+  state.compare = '';
   if (globalThis.location && globalThis.history) {
     const url = new URL(globalThis.location.href);
     url.searchParams.set('review', id);
@@ -1347,7 +1435,14 @@ async function refresh() {
           state.finding = 'solver';
       }
     }
-    const signature = evidenceSignature(data);
+    const compareId = state.compare;
+    if (state.tab === 'Changes' && compareId) {
+      const compared = normalize(await api('/api/reviews/' + encodeURIComponent(compareId)));
+      if (epoch !== state.epoch || compareId !== state.compare || id !== state.selected) return;
+      if (String(compared.review.pr_number) !== String(data.review.pr_number)) throw new Error('Comparison revision belongs to another PR');
+      state.cache.set(compareId, compared);
+    }
+    const signature = evidenceSignature(data) + (state.tab === 'Changes' && state.compare ? JSON.stringify(state.cache.get(state.compare)) : '');
     const queueSignature = JSON.stringify(state.rows);
     healthy();
     if (data && (['queued', 'running'].includes(data.review.execution) || ['pending', 'uncertain'].includes(data.review.publication))) state.delay = 1000;
