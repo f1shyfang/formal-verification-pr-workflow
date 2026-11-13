@@ -92,3 +92,20 @@ test("progress never confuses a running review or solver candidate with a confir
   run.phase = "passed";
   assert.ok(p(run).steps.every((s) => s.state === "done"));
 });
+
+test("failed or inconclusive engine stages remain attention states, never passes", async () => {
+  const { workflowProgress: p } = await import("../apps/wallet/progress.mjs");
+  const progress = p({
+    phase: "fix_pushed",
+    pr_url: "https://example.test/pr",
+    observed: {
+      fix: {
+        execution: "running",
+        progress: { solver: { status: "inconclusive" } },
+      },
+    },
+  });
+  assert.equal(progress.steps[4].state, "attention");
+  assert.equal(progress.steps[5].state, "waiting");
+  assert.ok(p(null).steps.every((step) => step.state === "waiting"));
+});

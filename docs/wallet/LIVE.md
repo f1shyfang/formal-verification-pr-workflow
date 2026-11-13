@@ -64,3 +64,5 @@ The browser buttons were also exercised end to end on [PR #5](https://github.com
 ## Reading progress
 
 The live view follows six steps: push the buggy PR, check the approved contract, confirm the source violation, push the correction, verify the same contract, and publish the fixed result. “Your turn” marks the deliberate pause before pushing the fix. Queued and running execution are distinct from solver outcomes, and a counterexample is not marked confirmed until source replay supports it. A verified fix still waits for its GitHub advisory before the last step completes. The view shows the last observation time and keeps raw engine status in a disclosure; it does not manufacture percentages or timed animations.
+
+The progress view was exercised through a complete browser-driven run on [PR #6](https://github.com/f1shyfang/formal-verification-pr-workflow/pull/6), including the “Your turn” pause and the final published pass. Both bug and fix observations retained the engine’s solver stage statuses. Eight focused tests pass, including guards against marking queued work, unconfirmed counterexamples, and inconclusive checks as successful steps.

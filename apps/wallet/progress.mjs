@@ -26,7 +26,7 @@ export function workflowProgress(run, operation = {}) {
   const problem = (o) =>
     o?.execution === "failed" ||
     ["error", "invalid_contract", "unsupported", "inconclusive"].includes(
-      o?.result_status,
+      o?.result_status ?? o?.progress?.solver?.status,
     );
   const steps = [
     step(
