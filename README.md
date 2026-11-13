@@ -85,7 +85,9 @@ Run `npm run pages:build` to generate the static publishing files in ignored `ar
 
 `apps/dashboard/worker.ts` is a server-backed Worker entry point. Build it with `npm run dashboard:build`; output is `apps/dashboard/dist/server/index.js`. Configure server-side `ENGINE_URL`, `ENGINE_READ_TOKEN`, `ALLOWED_REPOSITORY_ID`, and `ALLOWED_VIEWER_IDS`. The hosted identity header must come only from Sites dispatch. Map every viewer ID to real repository authorization; ChatGPT identity alone is insufficient.
 
-The local adapter strips incoming hosted identity headers and uses its separate local credential. All routes authorize before proxying and use `Cache-Control: no-store`. The engine read token never reaches browser JavaScript. A remote Site cannot reach this Mac's loopback engine; no live private Site deployment is claimed for the local-engine configuration.
+The local adapter strips incoming hosted identity headers and uses its separate local credential. All routes authorize before proxying and use `Cache-Control: no-store`. The engine read token never reaches browser JavaScript.
+
+The [private live dashboard](https://peanut-private-review-dashboard.redbat35.chatgpt.site/) is deployed through Sites with owner-only ChatGPT sign-in. Its server-side proxy reaches the authenticated local dashboard through a dedicated HTTPS tunnel. The Mac must remain awake and online; a restarted Quick Tunnel may require updating the hosted connection. See [private deployment and recovery](apps/hosted-dashboard/README.md).
 
 ## Scope and evidence
 

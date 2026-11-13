@@ -1,0 +1,13 @@
+# Private live dashboard
+
+Published at https://peanut-private-review-dashboard.redbat35.chatgpt.site using Sites owner-only access. Only the owner's ChatGPT account is in the access policy; there are no other viewers, editors or groups. The Worker additionally checks Sites' trusted identity email against the secret `OWNER_EMAIL` setting.
+
+This is a private hosted proxy to the actual authenticated dashboard on this Mac, not a fixture or exported snapshot. The engine and database still run here. The Mac must be awake, logged in and online. Browser requests never receive the backend password; the proxy permits only dashboard/review routes and checks same-origin workflow requests. All responses disable caching.
+
+Runtime secrets in Sites: `OWNER_EMAIL`, `DASHBOARD_ORIGIN`, `DASHBOARD_PASSWORD`. Do not put their values in source, browser scripts or logs. The existing local dashboard's Basic credential remains required at the tunnel origin, even if someone discovers its hostname. The local dashboard continues to enforce repository scope, separate read/run credentials, and its existing spending limits.
+
+A dedicated launch agent, `dev.michaelf.formal-pr.dashboard-tunnel`, forwards HTTPS to the authenticated dashboard at `127.0.0.1:4318`. Its definition is under `~/Library/LaunchAgents` and logs are under `~/Library/Logs/ScopedPRReview`. This is a Cloudflare Quick Tunnel: after a tunnel process restart, its hostname can change. Update the Sites `DASHBOARD_ORIGIN` secret from the new tunnel hostname and redeploy the saved version. Until updated, the dashboard fails closed with a service-unavailable response. This is not a continuously available cloud engine deployment.
+
+Source identity is in `.openai/hosting.json`. The Sites publishing checkout is retained at `artifacts/private-dashboard-source/`, with its own source repository and `MichaelF/private-dashboard` local branch. Keep this application's tracked source synchronized into that checkout before using the Sites source helper to build, push, package and privately publish. Run `npm test` and `npm run build` within this directory; output is `dist/server/index.js` and `dist/.openai/hosting.json`.
+
+Verified: Sites owner-only deployment succeeded; anonymous browser navigation reaches the ChatGPT sign-in gate; anonymous backend API requests return 401; authenticated backend returns the real dashboard and 36 reviews. Proxy tests cover identity rejection, secret handling, cache policy, route scope and cross-origin workflow rejection. Completing sign-in in the user's browser remains necessary to verify the full signed-in hosted experience. No paid review was triggered during deployment.

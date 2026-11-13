@@ -1,0 +1,1 @@
+{"name":"peanut-private-dashboard","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node --test worker/index.test.js"}}
