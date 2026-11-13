@@ -317,7 +317,9 @@
     <header>
       <a href="/?live=1">Live demo</a><a href="/">Saved demonstration</a>
       <span class="brand">Pocket / Pull requests</span
-      ><span class="muted">Live wallet calculation · Saved PR evidence</span>
+      ><span class="muted" id="modeLabel"
+        >Live wallet calculation · Saved PR evidence</span
+      >
       <a id="prLink" target="_blank" rel="noreferrer" hidden>Open real PR</a>
     </header>
     <main>
@@ -520,9 +522,11 @@
         </div>
       </section>
       <footer>
-        The wallet executes the exact reviewed function from Git. Evidence is
-        captured from the live engine, with recorded timestamps and revisions;
-        it is not a live status feed. Local previews do not move money.
+        <span id="demoNote"
+          >The wallet executes the exact reviewed function from Git. Evidence is
+          captured from the live engine, with recorded timestamps and revisions;
+          it is not a live status feed. Local previews do not move money.</span
+        >
         <a id="rawLink" href="/api/revisions" target="_blank" rel="noreferrer"
           >Inspect saved evidence</a
         >

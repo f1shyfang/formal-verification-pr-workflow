@@ -8,6 +8,7 @@ let revisions = [],
   previewed = false,
   selection = 0;
 function show(name) {
+  if (!selected && name !== "application") return;
   for (const n of ["application", "review", "decision"])
     $(n).hidden = n !== name;
   document
@@ -232,6 +233,10 @@ async function refresh() {
     if (!response.ok) throw Error("Evidence service unavailable");
     const data = await response.json();
     if (live) {
+      $("modeLabel").textContent =
+        "Live PR session · real verification results";
+      $("demoNote").textContent =
+        "The wallet executes the exact Git revision shown. Status updates come from the running presenter command; outcomes appear only after the engine records them. Local previews do not move money.";
       $("livePanel").hidden = false;
       $("liveStatus").textContent =
         data.run?.message ??
@@ -244,8 +249,16 @@ async function refresh() {
             : "Keep the presenter command running. Resume after interruption: npm run wallet:watch";
       $("rawLink").href = "/api/live";
     }
+    $("loadError").hidden = true;
     const next = live ? data.revisions : data;
     if (!next.length) {
+      show("application");
+      previewed = false;
+      $("receipt").hidden = true;
+      document
+        .querySelectorAll("[data-tab]")
+        .forEach((b) => (b.disabled = b.dataset.tab !== "application"));
+      $("prLink").hidden = true;
       revisions = [];
       selected = null;
       calculate = null;
@@ -256,10 +269,14 @@ async function refresh() {
       $("purchase").querySelector("button").disabled = true;
       return;
     }
+    document
+      .querySelectorAll("[data-tab]")
+      .forEach((b) => (b.disabled = false));
     const latest = next.at(-1).sha;
-    const signature = JSON.stringify(
+    const signature = JSON.stringify([
+      live ? data.run.id : "saved",
       next.map((r) => [r.sha, r.review_id, r.bundle?.verification.status]),
-    );
+    ]);
     if (signature === evidenceSignature) return;
     evidenceSignature = signature;
     revisions = next;

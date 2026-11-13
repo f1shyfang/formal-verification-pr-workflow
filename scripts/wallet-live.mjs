@@ -158,23 +158,41 @@ function assertPR(s, expected) {
 function worktree(s) {
   return resolve(runDirectory(root, s.id), "worktree");
 }
-function prepareSource(cwd, desired) {
+function prepareSource(cwd, desired, session) {
+  const notePath = "docs/wallet/live-run.md";
+  const note = session
+    ? `# Live wallet presentation\n\nSession: ${session.id}\n\nThis PR demonstrates the wallet purchase bug and its correction under the unchanged approved contract. This session note remains after the fix so the PR retains a visible change from its base.\n`
+    : null;
   const changed = git(["diff", "--name-only", "HEAD"], cwd)
     .split("\n")
     .filter(Boolean);
+  const untracked = git(["ls-files", "--others", "--exclude-standard"], cwd)
+    .split("\n")
+    .filter(Boolean);
   if (
-    changed.some((path) => path !== "demo/remaining.ts") ||
-    git(["ls-files", "--others", "--exclude-standard"], cwd)
+    [...changed, ...untracked].some(
+      (path) => path !== "demo/remaining.ts" && !(note && path === notePath),
+    )
   )
     throw Error(
       "Demo worktree has unrelated edits; inspect it before resuming",
     );
+  if (
+    note &&
+    existsSync(resolve(cwd, notePath)) &&
+    readFileSync(resolve(cwd, notePath), "utf8") !== note
+  )
+    throw Error("Session note has unexpected edits");
   const path = resolve(cwd, "demo/remaining.ts"),
     current = readFileSync(path, "utf8");
   if (![fixedSource, buggySource].includes(current))
     throw Error("Demo calculation has unexpected edits");
   writeFileSync(path, desired);
   git(["add", "demo/remaining.ts"], cwd);
+  if (note) {
+    writeFileSync(resolve(cwd, notePath), note);
+    git(["add", notePath], cwd);
+  }
 }
 function ensureBug(s) {
   const cwd = worktree(s);
@@ -183,7 +201,7 @@ function ensureBug(s) {
   if (!s.bug_sha) {
     const head = git(["rev-parse", "HEAD"], cwd);
     if (head === s.base_sha) {
-      prepareSource(cwd, buggySource);
+      prepareSource(cwd, buggySource, s);
       git(["commit", "-m", "Demo: introduce the wallet extra-cent bug"], cwd);
     } else if (
       git(["rev-parse", "HEAD^"], cwd) !== s.base_sha ||
@@ -385,7 +403,11 @@ async function watch(s) {
         return;
       }
     } catch (e) {
-      if (e.terminal) throw e;
+      if (e.terminal) {
+        s.message = e.message;
+        save(s);
+        throw e;
+      }
       s.message = `Could not refresh: ${e.message}. Retrying…`;
       save(s);
       if (s.message !== last) {

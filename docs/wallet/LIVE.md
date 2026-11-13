@@ -24,7 +24,7 @@ npm run wallet:fix
 
 This pushes a separate correction commit to that same PR, opens the new revision in the live view, and watches until it verifies under the identical contract and the advisory publishes. Preview the purchase again.
 
-For the next presentation, run `npm run wallet:reset` again. Every reset gets a fresh PR and independent evidence. Existing PRs, comments, commits, and saved evidence are retained; there are no force pushes, database resets, merges, or automatic PR closures. The original saved demonstration remains at `/`.
+For the next presentation, run `npm run wallet:reset` again. Every reset gets a fresh PR and independent evidence. A small session note stays in the PR after the calculation is fixed, so the final PR is not an empty diff. Existing PRs, comments, commits, and saved evidence are retained; there are no force pushes, database resets, merges, or automatic PR closures. The original saved demonstration remains at `/`.
 
 ## Interruptions and recovery
 
