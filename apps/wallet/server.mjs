@@ -98,6 +98,7 @@ function liveData(getRun = () => readActive(root)) {
       message: run.message,
       pr_url: run.pr_url,
       last_checked_at: run.last_checked_at,
+      observed: run.observed,
     },
     revisions: items,
   };
@@ -237,6 +238,7 @@ export function createWalletServer({
         "/": "index.html",
         "/client.mjs": "client.mjs",
         "/money.mjs": "money.mjs",
+        "/progress.mjs": "progress.mjs",
       };
       if (files[path])
         return send(

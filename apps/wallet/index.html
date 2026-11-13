@@ -311,6 +311,78 @@
           padding: 9px;
         }
       }
+      .workflow-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        list-style: none;
+        padding: 0;
+        margin: 22px 0;
+        border-top: 1px solid var(--line);
+      }
+      .workflow-steps li {
+        margin: 0;
+        padding: 16px 18px 16px 0;
+        border-bottom: 1px solid var(--line);
+        min-width: 0;
+      }
+      .workflow-steps .step-heading {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .workflow-steps strong {
+        font-size: 15px;
+      }
+      .workflow-steps p {
+        font-size: 13px;
+        margin: 7px 0 0;
+        max-width: 48ch;
+      }
+      .step-status {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b665c;
+      }
+      .step-done .step-status {
+        color: #356345;
+      }
+      .step-active .step-status,
+      .step-ready .step-status {
+        color: #274c46;
+      }
+      .step-attention .step-status {
+        color: #943f3a;
+      }
+      .step-active,
+      .step-ready {
+        background: #e7eee6;
+      }
+      .workflow-steps li.step-active,
+      .workflow-steps li.step-ready {
+        padding-left: 12px;
+      }
+      .progress-details {
+        margin: 8px 0 16px;
+        padding: 8px 0;
+      }
+      .progress-details p {
+        font-size: 13px;
+      }
+      @media (max-width: 800px) {
+        .workflow-steps {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 480px) {
+        .workflow-steps {
+          grid-template-columns: 1fr;
+        }
+        .workflow-steps li {
+          padding: 12px 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -337,6 +409,16 @@
       <section id="livePanel" class="callout" hidden>
         <h2>Live PR workflow</h2>
         <p id="liveStatus" role="status"></p>
+        <ol
+          id="workflowSteps"
+          class="workflow-steps"
+          aria-label="Live verification steps"
+        ></ol>
+        <p id="progressNote" class="muted"></p>
+        <details class="progress-details">
+          <summary>Observed engine status</summary>
+          <p id="engineStatus"></p>
+        </details>
         <p id="liveNext"></p>
         <div class="actions">
           <button id="resetDemo" type="button" disabled>Reset demo</button>

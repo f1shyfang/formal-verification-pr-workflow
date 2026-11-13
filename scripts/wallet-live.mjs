@@ -361,6 +361,31 @@ async function watch(s) {
       const row = list.reviews.find(
         (r) => Number(r.pr_number) === s.pr_number && r.head_sha === sha,
       );
+      const detail = row ? await get(`/v1/reviews/${row.id}`) : null;
+      const b = detail?.bundle;
+      const matches =
+        detail?.review.head_sha === sha &&
+        Number(detail?.review.pr_number) === s.pr_number &&
+        Number(detail?.review.repository_id) === repositoryId;
+      const scoped =
+        matches &&
+        b?.contract_hash === s.contract_hash &&
+        b?.baseline.status === "verified";
+      s.observed ??= {};
+      s.observed[phase] = {
+        head_sha: sha,
+        execution: row?.execution ?? "awaiting_webhook",
+        publication: row?.publication ?? "not_requested",
+        progress: matches ? (detail.review.progress ?? {}) : {},
+        result_status: scoped ? b.verification.status : null,
+        confirmed: !!(
+          scoped &&
+          b.verification.status === "violated" &&
+          b.verification.replay.status === "confirmed"
+        ),
+        verified: !!(scoped && b.verification.status === "verified"),
+        checked_at: new Date().toISOString(),
+      };
       s.execution = row?.execution ?? "awaiting_webhook";
       s.publication = row?.publication ?? "not_requested";
       s.message = row
@@ -380,7 +405,6 @@ async function watch(s) {
           { terminal: true },
         );
       if (row?.execution === "completed" && row.publication === "published") {
-        const detail = await get(`/v1/reviews/${row.id}`);
         let evidence;
         try {
           evidence = validateEvidence(detail, s, phase);

@@ -65,3 +65,30 @@ test("only exact-head, same-contract, confirmed results advance the live demo", 
   unpublished.review.publication = "uncertain";
   assert.throws(() => validateEvidence(unpublished, state, "bug"));
 });
+
+test("progress never confuses a running review or solver candidate with a confirmed bug", async () => {
+  const { workflowProgress: p } = await import("../apps/wallet/progress.mjs");
+  const run = {
+    phase: "bug_pushed",
+    pr_url: "https://example.test/pr",
+    observed: { bug: { execution: "running" } },
+  };
+  assert.equal(p(run).steps[1].state, "active");
+  assert.equal(p(run).steps[2].state, "waiting");
+  run.observed.bug.result_status = "violated";
+  assert.equal(p(run).steps[2].state, "active");
+  run.observed.bug.confirmed = true;
+  assert.equal(p(run).steps[2].state, "done");
+  assert.equal(p(run).steps[3].state, "waiting");
+  run.phase = "bug_confirmed";
+  assert.equal(p(run).steps[3].state, "ready");
+  run.phase = "fix_pushed";
+  run.observed.fix = { execution: "running" };
+  assert.equal(p(run).steps[4].state, "active");
+  assert.equal(p(run).steps[5].state, "waiting");
+  run.observed.fix.verified = true;
+  assert.equal(p(run).steps[4].state, "done");
+  assert.equal(p(run).steps[5].state, "active");
+  run.phase = "passed";
+  assert.ok(p(run).steps.every((s) => s.state === "done"));
+});

@@ -1,3 +1,4 @@
+import { workflowProgress } from "./progress.mjs";
 import { money, purchaseInputs } from "./money.mjs";
 const $ = (id) => document.getElementById(id);
 const live = new URLSearchParams(location.search).has("live");
@@ -274,8 +275,43 @@ async function refresh() {
       $("demoNote").textContent =
         "The wallet executes the exact Git revision shown. Status updates come from the local verification workflow; outcomes appear only after the engine records them. Local previews do not move money.";
       $("livePanel").hidden = false;
-      $("liveStatus").textContent =
-        data.run?.message ?? "No active live run. Choose Reset demo to start.";
+      const progress = workflowProgress(data.run, data.operation);
+      if ($("liveStatus").textContent !== progress.headline)
+        $("liveStatus").textContent = progress.headline;
+      const progressKey = JSON.stringify(progress.steps);
+      if ($("workflowSteps").dataset.key !== progressKey) {
+        $("workflowSteps").dataset.key = progressKey;
+        $("workflowSteps").replaceChildren();
+        progress.steps.forEach((step, index) => {
+          const li = document.createElement("li");
+          li.className = "step-" + step.state;
+          if (["active", "ready", "attention"].includes(step.state))
+            li.setAttribute("aria-current", "step");
+          const heading = document.createElement("div");
+          heading.className = "step-heading";
+          const title = document.createElement("strong");
+          title.textContent = `${index + 1}. ${step.title}`;
+          const status = document.createElement("span");
+          status.className = "step-status";
+          status.textContent = {
+            done: "Complete",
+            active: "Current step",
+            ready: "Your turn",
+            waiting: "Next",
+            attention: "Needs attention",
+          }[step.state];
+          heading.append(title, status);
+          const description = document.createElement("p");
+          description.textContent = step.detail;
+          li.append(heading, description);
+          $("workflowSteps").append(li);
+        });
+      }
+      $("engineStatus").textContent =
+        data.run?.message ?? "No review has been started.";
+      $("progressNote").textContent = data.run?.last_checked_at
+        ? `Last observed ${new Date(data.run.last_checked_at).toLocaleTimeString()}. Steps advance only from recorded activity and results.`
+        : "Steps advance from recorded activity and results; no simulated progress.";
       actionToken = data.action_token;
       activeRun = data.run?.id ?? "none";
       const busy = submitting || data.operation.running;

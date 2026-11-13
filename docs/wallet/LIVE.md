@@ -60,3 +60,7 @@ Run state and captured results live under ignored `artifacts/wallet-live/runs/<i
 The active run’s raw results remain under `artifacts/wallet-live/runs/20261113-131700981-b6407a/`. Earlier sessions remain in their own run directories. The original zero-diff rehearsal is preserved as PR #3; the retained session note addresses that presentation edge case.
 
 The browser buttons were also exercised end to end on [PR #5](https://github.com/f1shyfang/formal-verification-pr-workflow/pull/5): **Reset demo** created the PR, the source-confirmed failure enabled **Push fix**, and clicking it produced a verified result with a published advisory. Both operations were initiated in the app. Six focused tests cover the workflow and browser-action authorization, stale-run rejection, duplicate requests, phase gating, and recoverable command errors; TypeScript checking passed.
+
+## Reading progress
+
+The live view follows six steps: push the buggy PR, check the approved contract, confirm the source violation, push the correction, verify the same contract, and publish the fixed result. “Your turn” marks the deliberate pause before pushing the fix. Queued and running execution are distinct from solver outcomes, and a counterexample is not marked confirmed until source replay supports it. A verified fix still waits for its GitHub advisory before the last step completes. The view shows the last observation time and keeps raw engine status in a disclosure; it does not manufacture percentages or timed animations.
