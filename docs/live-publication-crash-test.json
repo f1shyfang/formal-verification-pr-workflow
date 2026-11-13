@@ -1,0 +1,133 @@
+{
+  "observed_at": "2026-11-13T13:31:53.469891+00:00",
+  "provenance": "Publication-only retry of an existing completed review using Store.setPublication. Crash after actual GitHub PATCH 200 and comment receipt, before the publisher received its response or persisted success. Launchd and normal publication retry recovered without operator retry.",
+  "publication_before": {
+    "repository_id": 1456470319,
+    "pr_number": 1,
+    "desired_review_id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+    "desired_hash": "9eb50d17f138e197d76e07ee9c3c14e046df326f27fffcd0776448775fc290b9",
+    "comment_id": 6851133726,
+    "state": "published",
+    "retry_at": "2026-11-14T00:21:10.2007+11:00",
+    "updated_at": "2026-11-14T00:20:42.999127+11:00"
+  },
+  "publication_after": {
+    "repository_id": 1456470319,
+    "pr_number": 1,
+    "desired_review_id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+    "desired_hash": "9eb50d17f138e197d76e07ee9c3c14e046df326f27fffcd0776448775fc290b9",
+    "comment_id": 6851133726,
+    "state": "published",
+    "retry_at": "2026-11-14T00:32:20.135237+11:00",
+    "updated_at": "2026-11-14T00:31:52.698098+11:00"
+  },
+  "events": [
+    {
+      "time": "2026-11-13T13:31:20.649Z",
+      "pid": 78655,
+      "event": "comment_patch_started",
+      "comment_id": 6851133726
+    },
+    {
+      "time": "2026-11-13T13:31:21.437Z",
+      "pid": 78655,
+      "event": "comment_patch_accepted",
+      "status": 200,
+      "comment_id": 6851133726,
+      "updated_at": "2026-11-13T13:31:20Z",
+      "head_sha_present": true,
+      "body_hash": "9e25bd8fbc2dde0c09bb0ae342ad7b74dd298c851cd97c450ff9f899d56cb6cd"
+    },
+    {
+      "time": "2026-11-13T13:31:21.447Z",
+      "pid": 78655,
+      "event": "engine_sigkill_after_remote_acceptance",
+      "publication": {
+        "state": "uncertain",
+        "comment_id": "6851133726",
+        "desired_review_id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+        "desired_hash": "9eb50d17f138e197d76e07ee9c3c14e046df326f27fffcd0776448775fc290b9",
+        "retry_at": "2026-11-13T13:31:49.718Z"
+      },
+      "review": {
+        "execution": "completed",
+        "publication": "uncertain",
+        "attempt_count": 3,
+        "fence": "3",
+        "manual_retry_count": 1
+      },
+      "provider_response_not_returned_to_publisher": true
+    },
+    {
+      "time": "2026-11-13T13:31:51.200Z",
+      "pid": 80068,
+      "event": "comment_patch_started",
+      "comment_id": 6851133726
+    },
+    {
+      "time": "2026-11-13T13:31:52.195Z",
+      "pid": 80068,
+      "event": "comment_patch_accepted",
+      "status": 200,
+      "comment_id": 6851133726,
+      "updated_at": "2026-11-13T13:31:51Z",
+      "head_sha_present": true,
+      "body_hash": "a4bc853e185f54bcff024cbf1d5f7af945bad7c35c0c10d260e89c2d02f7f920"
+    }
+  ],
+  "recovered_health": {
+    "observed_at": "2026-11-13T13:31:26.754179+00:00",
+    "status": 200,
+    "engine_pid": 80068
+  },
+  "summary_count": 1,
+  "review_artifacts_unchanged": true,
+  "review_rows_for_head": 1,
+  "review_attempts_unchanged": true,
+  "all_prior_reservations_preserved": true,
+  "target_review_reservations_unchanged": true,
+  "target_model_dispatch_count": 0,
+  "comment_create_count": 0,
+  "comment_patch_count": 2,
+  "cumulative_reservations_before": 187,
+  "cumulative_reservations_after": 213,
+  "cumulative_reserved_before_usd": 0.3441382,
+  "cumulative_reserved_after_usd": 0.3965416,
+  "new_test_model_reservations": 0,
+  "new_test_model_cost_usd": 0,
+  "session_cap_usd": 0.5,
+  "user_ceiling_usd": 3,
+  "crash_probe_removed": true,
+  "original_launch_configuration_restored": true,
+  "normal_engine_health": 200,
+  "repository": "f1shyfang/formal-verification-pr-workflow",
+  "pr": 1,
+  "review_before": {
+    "id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+    "head_sha": "c5e336a1c47512b6b96059de99c8222a66037630",
+    "execution": "completed",
+    "publication": "published",
+    "attempt_count": 3,
+    "fence": 3,
+    "manual_retry_count": 1,
+    "latest_result_hash": "9eb50d17f138e197d76e07ee9c3c14e046df326f27fffcd0776448775fc290b9"
+  },
+  "review_after": {
+    "id": "e58272d8bbe41037da2bb2b8af27a937a378fd326a54ed3bb9d84bc1078557aa",
+    "head_sha": "c5e336a1c47512b6b96059de99c8222a66037630",
+    "execution": "completed",
+    "publication": "published",
+    "attempt_count": 3,
+    "fence": 3,
+    "manual_retry_count": 1,
+    "latest_result_hash": "9eb50d17f138e197d76e07ee9c3c14e046df326f27fffcd0776448775fc290b9"
+  },
+  "comment": {
+    "id": 6851133726,
+    "html_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "updated_at": "2026-11-13T13:31:51Z"
+  },
+  "engine_health_recovery_ms": 5307,
+  "publication_recovery_ms": 31251,
+  "budget_scope": "Publication recovery dispatched no model requests and added no reservations. Global totals include concurrent reviews of other PRs; all reservations present before this test remain unchanged. No provider invoice reconciliation is needed to attribute zero new model dispatches to this publication-only test."
+}
