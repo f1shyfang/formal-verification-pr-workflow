@@ -293,7 +293,7 @@ export class Store {
         return false;
       }
       const amounts = await c.query(
-        `SELECT COALESCE(sum(maximum_usd),0) session_total,COALESCE(sum(maximum_usd) FILTER(WHERE review_key=$1),0) review_total FROM budget_reservations`,
+        `SELECT COALESCE(sum(COALESCE(actual_usd,maximum_usd)),0) session_total,COALESCE(sum(COALESCE(actual_usd,maximum_usd)) FILTER(WHERE review_key=$1),0) review_total FROM budget_reservations`,
         [r.reviewKey],
       );
       const session = Number(amounts.rows[0].session_total),
@@ -318,6 +318,22 @@ export class Store {
     } finally {
       c.release();
     }
+  }
+  async settleBudget(
+    key: string,
+    kind: "review" | "explanation",
+    actualUsd: number,
+  ) {
+    if (!Number.isFinite(actualUsd) || actualUsd < 0)
+      throw Error("Invalid actual model cost");
+    const result = await this.pool.query(
+      `UPDATE budget_reservations SET actual_usd=$3,state='settled' WHERE key=$1 AND kind=$2 AND actual_usd IS NULL AND maximum_usd >= $3 RETURNING key`,
+      [key, kind, actualUsd],
+    );
+    if (!result.rowCount)
+      throw Error(
+        "Model cost settlement missing, duplicated, or exceeds reservation",
+      );
   }
   async duePublications() {
     return (

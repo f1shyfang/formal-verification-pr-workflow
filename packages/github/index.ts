@@ -175,6 +175,21 @@ export async function fetchSnapshot(
       );
       if (file.encoding !== "base64") throw new Error("unexpected encoding");
       const bytes = Buffer.from(file.content.replace(/\n/g, ""), "base64");
+      const mediaType = bytes
+        .subarray(0, 8)
+        .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+        ? "image/png"
+        : bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))
+          ? "image/jpeg"
+          : undefined;
+      if (mediaType && bytes.length <= 1_000_000) {
+        const image = source(f.filename, pr.head.sha, bytes.toString("base64"));
+        image.media_type = mediaType;
+        image.end_line = 1;
+        sources.push(image);
+        changedLines.push({ path: f.filename, line: 1 });
+        continue;
+      }
       let content: string;
       try {
         content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -248,13 +263,28 @@ export async function fetchSnapshot(
       const f = await client.request<GHFile>(
         `/repos/${baseRepo}/contents/${encodeURIComponent(s.path).replaceAll("%2F", "/")}?ref=${mergeBase}`,
       );
-      baseline_sources.push(
-        source(
-          s.path,
-          mergeBase,
-          Buffer.from(f.content.replace(/\n/g, ""), "base64").toString("utf8"),
-        ),
-      );
+      if (f.encoding !== "base64") throw Error("unexpected baseline encoding");
+      const bytes = Buffer.from(f.content.replace(/\n/g, ""), "base64");
+      if (s.media_type) {
+        const mediaType = bytes
+          .subarray(0, 8)
+          .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+          ? "image/png"
+          : bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))
+            ? "image/jpeg"
+            : undefined;
+        if (!mediaType || bytes.length > 1_000_000)
+          throw Error("unsupported baseline image");
+        baseline_sources.push({
+          ...source(s.path, mergeBase, bytes.toString("base64")),
+          media_type: mediaType,
+          end_line: 1,
+        });
+      } else {
+        const content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        if (content.includes("\0")) throw Error("binary baseline");
+        baseline_sources.push(source(s.path, mergeBase, content));
+      }
     } catch {
       omissions.push(`${s.path}: merge-base source unavailable`);
     }

@@ -97,6 +97,7 @@ export interface RevisionIdentity {
   merge_base_sha: string;
 }
 export interface SourceArtifact {
+  media_type?: "image/png" | "image/jpeg";
   path: string;
   sha: string;
   content: string;

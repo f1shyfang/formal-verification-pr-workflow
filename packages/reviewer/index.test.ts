@@ -451,3 +451,125 @@ test("batch budget refusal cannot report complete coverage", async () => {
   assert.equal(result.status, "incomplete");
   assert.ok(result.omissions.length > 0);
 });
+
+test("PNG evidence is sent as an image and validated usage settles the reservation", async () => {
+  const image = {
+    ...snap.sources[0],
+    path: "preview.png",
+    media_type: "image/png" as const,
+    content: "iVBORw0KGgo=",
+    start_line: 1,
+    end_line: 1,
+  };
+  let settled = false;
+  const r = await reviewWithCerebras(
+    {
+      ...snap,
+      sources: [image],
+      diff: "",
+      changed_lines: [{ path: image.path, line: 1 }],
+    },
+    {
+      ...cfg(JSON.stringify({ findings: [], omissions: [] })),
+      provider: "openai",
+      maxCostUsd: 0.05,
+      settleBudget: async (_key, kind, cost) => {
+        assert.equal(kind, "review");
+        assert.equal(cost, 0.000005);
+        settled = true;
+      },
+      fetch: async (_url, options) => {
+        const body = JSON.parse(String(options?.body));
+        assert.equal(body.messages[1].content[1].type, "image_url");
+        assert.match(
+          body.messages[1].content[1].image_url.url,
+          /^data:image\/png;base64,/,
+        );
+        assert.ok(!body.messages[1].content[0].text.includes(image.content));
+        return cfg(JSON.stringify({ findings: [], omissions: [] })).fetch();
+      },
+    },
+  );
+  assert.equal(r.status, "complete");
+  assert.equal(r.coverage?.completed_batches, 1);
+  assert.ok(settled);
+});
+
+test("oversized Unicode source lines are fully reviewed without exceeding request bytes", async () => {
+  const content = 'const saved = "' + '🔐\\"'.repeat(8000) + '";';
+  const source = { ...snap.sources[0], content, start_line: 1, end_line: 1 };
+  const snapshot = {
+    ...snap,
+    sources: [source],
+    diff: "\n--- a.ts\n@@ -0,0 +1 @@\n+" + content,
+    changed_lines: [{ path: "a.ts", line: 1 }],
+  };
+  const batches = reviewBatches(snapshot);
+  const sourceParts = batches.map((b) => b.sources[0].content);
+  // Extra patch batches reuse the final source excerpt; count unique sequence up to full source length.
+  let reconstructed = "";
+  for (const part of sourceParts) {
+    if (reconstructed.length < content.length) reconstructed += part;
+  }
+  assert.equal(reconstructed, content);
+  let calls = 0;
+  const result = await reviewWithCerebras(snapshot, {
+    ...cfg(JSON.stringify({ findings: [], omissions: [] })),
+    maxCostUsd: 0.05,
+    fetch: async (_url, options) => {
+      assert.ok(Buffer.byteLength(String(options?.body)) <= 24_000);
+      calls++;
+      return cfg(JSON.stringify({ findings: [], omissions: [] })).fetch();
+    },
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.coverage?.completed_batches, batches.length);
+  assert.equal(calls, batches.length);
+});
+
+test("budget-limited review resumes only its completed prefix and preserves totals", async () => {
+  const source = {
+    ...snap.sources[0],
+    content: "x\n".repeat(250),
+    start_line: 1,
+    end_line: 251,
+  };
+  const snapshot = { ...snap, sources: [source], diff: "x".repeat(13000) };
+  let reservations = 0;
+  const first = await reviewWithCerebras(snapshot, {
+    ...cfg(JSON.stringify({ findings: [], omissions: [] })),
+    maxCostUsd: 0.05,
+    reserveBudget: async () => ++reservations <= 2,
+  });
+  assert.equal(first.status, "incomplete");
+  assert.equal(first.coverage?.completed_batches, 2);
+  let calls = 0;
+  const resumed = await reviewWithCerebras(snapshot, {
+    ...cfg(JSON.stringify({ findings: [], omissions: [] })),
+    maxCostUsd: 0.05,
+    resumeFrom: first,
+    fetch: async () => {
+      calls++;
+      return cfg(JSON.stringify({ findings: [], omissions: [] })).fetch();
+    },
+  });
+  assert.equal(resumed.status, "complete");
+  assert.equal(calls, first.coverage!.batches - 2);
+  assert.equal(resumed.coverage!.completed_batches, first.coverage!.batches);
+  assert.equal(resumed.input_tokens, first.coverage!.batches * 3);
+  assert.deepEqual(resumed.omissions, []);
+  let fullCalls = 0;
+  await reviewWithCerebras(snapshot, {
+    ...cfg(JSON.stringify({ findings: [], omissions: [] })),
+    maxCostUsd: 0.05,
+    resumeFrom: {
+      ...first,
+      omissions: [...first.omissions, "Unreadable content"],
+    },
+    fetch: async () => {
+      fullCalls++;
+      return cfg(JSON.stringify({ findings: [], omissions: [] })).fetch();
+    },
+  });
+  assert.equal(fullCalls, first.coverage!.batches);
+});

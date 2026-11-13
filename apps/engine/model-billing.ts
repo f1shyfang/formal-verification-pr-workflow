@@ -46,3 +46,30 @@ export async function reserveModelBudget(
   }
   return accepted;
 }
+
+export async function settleModelBudget(
+  store: Pick<Store, "pool" | "settleBudget">,
+  executionId: string,
+  key: string,
+  kind: "review" | "explanation",
+  actualUsd: number,
+) {
+  const split = executionId.lastIndexOf(":"),
+    id = executionId.slice(0, split),
+    fence = executionId.slice(split + 1);
+  const current = await store.pool.query(
+    "SELECT manual_retry_count FROM reviews WHERE id=$1 AND fence=$2 AND execution='running' AND lease_until>now()",
+    [id, fence],
+  );
+  if (!current.rowCount) throw Error("Stale model settlement fence");
+  const attempt = key.match(/:(review|explanation):(\d+)$/)?.[2];
+  const suffix = `:${executionId}:${kind}:${attempt}`;
+  if (attempt === undefined || !key.endsWith(suffix))
+    throw Error("Model settlement identity mismatch");
+  await store.settleBudget(
+    key.slice(0, -suffix.length) +
+      `:${id}:manual-${current.rows[0].manual_retry_count}:${kind}:${attempt}`,
+    kind,
+    actualUsd,
+  );
+}

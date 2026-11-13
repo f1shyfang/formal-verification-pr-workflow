@@ -56,6 +56,7 @@ test("missing patches on added text files are reconstructed and binary content c
   const files = [
     { filename: "new.ts", status: "added" },
     { filename: "screen.png", status: "added" },
+    { filename: "misnamed.png", status: "added" },
   ];
   const client = {
     pages: async () => files,
@@ -66,18 +67,24 @@ test("missing patches on added text files are reconstructed and binary content c
       if (path.includes("/contents/"))
         return {
           encoding: "base64",
-          content: Buffer.from(
-            path.includes("screen.png")
-              ? "\0binary"
-              : "const x = 1;\nconst y = 2;",
-          ).toString("base64"),
+          content: path.includes("misnamed.png")
+            ? Buffer.from([255, 216, 255, 224, 0, 1]).toString("base64")
+            : Buffer.from(
+                path.includes("screen.png")
+                  ? "\0binary"
+                  : "const x = 1;\nconst y = 2;",
+              ).toString("base64"),
         };
       return pr;
     },
   } as unknown as GitHubClient;
   const snapshot = await fetchSnapshot(client, 1, 1, 1);
-  assert.equal(snapshot.sources.length, 1);
-  assert.equal(snapshot.changed_lines.length, 2);
+  assert.equal(snapshot.sources.length, 2);
+  assert.equal(
+    snapshot.sources.find((s) => s.path === "misnamed.png")?.media_type,
+    "image/jpeg",
+  );
+  assert.equal(snapshot.changed_lines.length, 3);
   assert.ok(snapshot.diff.includes("+const y = 2;"));
   assert.ok(snapshot.context.omissions.some((x) => x.includes("non-text")));
   assert.ok(!JSON.stringify(snapshot).includes("\\u0000"));

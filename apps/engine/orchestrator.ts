@@ -23,7 +23,7 @@ import {
   type ReviewerConfig,
 } from "../../packages/reviewer/index.js";
 import { publishLatest } from "./publication.js";
-import { reserveModelBudget } from "./model-billing.js";
+import { reserveModelBudget, settleModelBudget } from "./model-billing.js";
 export type EngineAdapters = {
   fetchSnapshot: (repo: number, pr: number) => Promise<ReviewSnapshot>;
   verify: (
@@ -378,11 +378,20 @@ export async function loadAdapters(store: Store) {
       fetchSnapshot: (r: number, p: number) =>
         fetchSnapshot(gh, r, p, repo, contract.path),
       verify: (s: any, c: ApprovedContract) => verifyFunction(s, c),
-      review: (s: ReviewSnapshot, executionId: string) =>
-        reviewWithCerebras(s, {
+      review: async (s: ReviewSnapshot, executionId: string) => {
+        const id = executionId.slice(0, executionId.lastIndexOf(":"));
+        const previous = (await store.artifactContent(id, "bundle")) as
+          import("../../packages/contracts/index.js").ReviewBundle | null;
+        return reviewWithCerebras(s, {
+          resumeFrom:
+            previous && hash(previous.snapshot) === hash(s)
+              ? previous.ai_review
+              : undefined,
           ...rc,
           executionId,
           reserveBudget: (r) => reserveModelBudget(store, executionId, r),
+          settleBudget: (key, kind, cost) =>
+            settleModelBudget(store, executionId, key, kind, cost),
           onBatch: async (completed, total) => {
             const fence = executionId.slice(executionId.lastIndexOf(":") + 1);
             const id = executionId.slice(0, executionId.lastIndexOf(":"));
@@ -393,7 +402,8 @@ export async function loadAdapters(store: Store) {
               { completed, total },
             );
           },
-        }),
+        });
+      },
       explain: (
         s: ReviewSnapshot,
         v: VerificationResult,
@@ -403,6 +413,8 @@ export async function loadAdapters(store: Store) {
           ...rc,
           executionId,
           reserveBudget: (r) => reserveModelBudget(store, executionId, r),
+          settleBudget: (key, kind, cost) =>
+            settleModelBudget(store, executionId, key, kind, cost),
         }),
       contractFor: async () => contract,
       configurationHash: cfgHash,

@@ -65,11 +65,11 @@ test(
         reserveModelBudget(recovered, "logical-review:2", reservation(2)),
         /response is unavailable.*resend blocked/,
       );
-    assert.equal(
-      (await first.pool.query("SELECT state FROM budget_reservations"))
-        .rows[0].state,
-      "uncertain",
-    );
+      assert.equal(
+        (await first.pool.query("SELECT state FROM budget_reservations"))
+          .rows[0].state,
+        "uncertain",
+      );
       await assert.rejects(
         reserveModelBudget(first, "logical-review:1", reservation(1)),
         /Stale model worker/,
@@ -113,6 +113,48 @@ test(
       else process.env.SESSION_BUDGET_USD = previousCap;
       await first.close();
       await recovered.close();
+      await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+      await admin.end();
+    }
+  },
+);
+
+test(
+  "settlement releases unused reserve but preserves charge and duplicate protection",
+  { skip: !process.env.TEST_DATABASE_URL },
+  async () => {
+    const admin = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
+    const schema = `settlement_${randomUUID().replaceAll("-", "")}`;
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    const store = new Store(process.env.TEST_DATABASE_URL, {
+      options: `-c search_path=${schema}`,
+    });
+    try {
+      await store.migrate();
+      const r = {
+        key: "a",
+        kind: "review" as const,
+        reviewKey: "group",
+        maximumUsd: 0.04,
+        maxTotalUsd: 0.05,
+      };
+      assert.equal(await store.reserveBudget(r), true);
+      assert.equal(await store.reserveBudget({ ...r, key: "b" }), false);
+      await store.settleBudget("a", "review", 0.001);
+      assert.equal(await store.reserveBudget({ ...r, key: "b" }), true);
+      assert.equal(await store.reserveBudget(r), false);
+      await assert.rejects(store.settleBudget("a", "review", 0), /duplicated/);
+      await assert.rejects(store.settleBudget("b", "review", 0.1), /exceeds/);
+      assert.equal(
+        (
+          await store.pool.query(
+            "SELECT actual_usd FROM budget_reservations WHERE key='b'",
+          )
+        ).rows[0].actual_usd,
+        null,
+      );
+    } finally {
+      await store.close();
       await admin.query(`DROP SCHEMA ${schema} CASCADE`);
       await admin.end();
     }
