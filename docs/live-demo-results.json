@@ -1,0 +1,99 @@
+[
+  {
+    "provenance": "Real controlled PR, local engine, operator-signed synthetic delivery; not GitHub webhook transport evidence",
+    "observed_at": "2026-11-13T11:11:37.603Z",
+    "elapsed_ms": 8503,
+    "delivery": "operator-local-demo-d7453b352b0de4567c6753a705a1c62962871f78",
+    "payload_hash": "e3380a31db7a9233fb217d851f22e981076251e65f88ac637e04a52a88c8805b",
+    "acceptance": {
+      "duplicate": false,
+      "reviewId": "89f6f54662c7bcb38c75dc7c02da56b8eb45cccfc95da0dbc093b8fe4556b6cf"
+    },
+    "review_id": "89f6f54662c7bcb38c75dc7c02da56b8eb45cccfc95da0dbc093b8fe4556b6cf",
+    "identity": {
+      "base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "head_sha": "d7453b352b0de4567c6753a705a1c62962871f78",
+      "pr_number": 1,
+      "repository_id": 1456470319,
+      "merge_base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "head_repository_id": 1456470319
+    },
+    "baseline": "verified",
+    "verification": "violated",
+    "replay": {
+      "actual": "1",
+      "status": "confirmed",
+      "expected": "1"
+    },
+    "regression": "regression",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "ai_review": "disabled",
+    "publication": "published",
+    "comment_id": 6851133726,
+    "comment_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "review_count": 1
+  },
+  {
+    "provenance": "Real controlled PR, local engine, operator-signed synthetic delivery; not GitHub webhook transport evidence",
+    "observed_at": "2026-11-13T11:12:27.815Z",
+    "elapsed_ms": 7990,
+    "delivery": "operator-local-demo-467587ac695ad13f668e61faacf544ebe73d670d",
+    "payload_hash": "e3380a31db7a9233fb217d851f22e981076251e65f88ac637e04a52a88c8805b",
+    "acceptance": {
+      "duplicate": false,
+      "reviewId": "2e87d6513096a1211d097432ab3bf9126693e4c9b1e27b431e63358d2c211e06"
+    },
+    "review_id": "2e87d6513096a1211d097432ab3bf9126693e4c9b1e27b431e63358d2c211e06",
+    "identity": {
+      "base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "head_sha": "467587ac695ad13f668e61faacf544ebe73d670d",
+      "pr_number": 1,
+      "repository_id": 1456470319,
+      "merge_base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "head_repository_id": 1456470319
+    },
+    "baseline": "verified",
+    "verification": "verified",
+    "replay": {
+      "status": "not_needed"
+    },
+    "regression": "holds_within_scope",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "ai_review": "disabled",
+    "publication": "published",
+    "comment_id": 6851133726,
+    "comment_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "review_count": 2
+  },
+  {
+    "provenance": "Real controlled PR, local engine, operator-signed synthetic delivery; not GitHub webhook transport evidence",
+    "observed_at": "2026-11-13T11:13:57.601Z",
+    "elapsed_ms": 605,
+    "delivery": "operator-local-demo-467587ac695ad13f668e61faacf544ebe73d670d",
+    "payload_hash": "e3380a31db7a9233fb217d851f22e981076251e65f88ac637e04a52a88c8805b",
+    "acceptance": {
+      "duplicate": true
+    },
+    "review_id": "2e87d6513096a1211d097432ab3bf9126693e4c9b1e27b431e63358d2c211e06",
+    "identity": {
+      "base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "head_sha": "467587ac695ad13f668e61faacf544ebe73d670d",
+      "pr_number": 1,
+      "repository_id": 1456470319,
+      "merge_base_sha": "df4c6d06939d1ba4fa41dcbf5491af10e4d834b9",
+      "head_repository_id": 1456470319
+    },
+    "baseline": "verified",
+    "verification": "verified",
+    "replay": {
+      "status": "not_needed"
+    },
+    "regression": "holds_within_scope",
+    "contract_hash": "e56e48074333f9f8ad2c50fa5e518746ab51bd0e3f1f5514ce983db509c4dd75",
+    "ai_review": "disabled",
+    "publication": "published",
+    "comment_id": 6851133726,
+    "comment_url": "https://github.com/f1shyfang/formal-verification-pr-workflow/pull/1#issuecomment-6851133726",
+    "review_count": 2
+  }
+]

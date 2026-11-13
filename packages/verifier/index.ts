@@ -231,6 +231,26 @@ function concrete(
     }
   }
 }
+export function checkCounterexample(
+  contract: ApprovedContract,
+  env: Record<string, bigint | boolean>,
+  result: bigint | boolean,
+): boolean {
+  const bounded = contract.parameters.every(
+    (p) =>
+      Object.hasOwn(env, p.name) &&
+      (p.sort === "boolean"
+        ? typeof env[p.name] === "boolean"
+        : typeof env[p.name] === "bigint" &&
+          (env[p.name] as bigint) >= BigInt(p.min!) &&
+          (env[p.name] as bigint) <= BigInt(p.max!)),
+  );
+  return (
+    bounded &&
+    concrete(contract.requires, env) === true &&
+    concrete(contract.ensures, { ...env, result }) === false
+  );
+}
 export function validateReplay(
   expected: bigint | boolean,
   result: { value: string } | { reason: string },
@@ -550,9 +570,7 @@ export async function verifyFunction(
           ? BigInt(counterexample[n]!)
           : counterexample[n] === "true";
     const actual = concrete(body, env),
-      valid =
-        concrete(contract.requires, env) === true &&
-        concrete(contract.ensures, { ...env, result: actual }) === false;
+      valid = checkCounterexample(contract, env, actual);
     if (!valid)
       return {
         ...base,

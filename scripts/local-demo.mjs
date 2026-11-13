@@ -45,7 +45,7 @@ if (!env.GITHUB_TOKEN)
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
-if (!process.env.DATABASE_URL) {
+if (env.DATABASE_URL === "postgresql://localhost/formal_pr_demo") {
   const admin = new Pool({
     connectionString: "postgresql://localhost/postgres",
   });

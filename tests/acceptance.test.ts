@@ -201,3 +201,44 @@ test("HTTP signature and repository authorization reject before any storage oper
     Object.assign(process.env, previous);
   }
 });
+
+test("duplicate delivery returns durably accepted result without fetching a moving PR", async () => {
+  const { acceptPR } = await import("../apps/engine/orchestrator.js");
+  const store = {
+    delivery: async () => ({ payload_hash: "original" }),
+  } as unknown as Store;
+  const gh = {
+    request: async () => {
+      throw Error("duplicate must not fetch moving revision");
+    },
+  } as any;
+  assert.deepEqual(
+    await acceptPR(
+      store,
+      1,
+      "same",
+      "original",
+      "pull_request",
+      "synchronize",
+      1,
+      "cfg",
+      gh,
+    ),
+    { duplicate: true },
+  );
+  await assert.rejects(
+    () =>
+      acceptPR(
+        store,
+        1,
+        "same",
+        "different",
+        "pull_request",
+        "synchronize",
+        1,
+        "cfg",
+        gh,
+      ),
+    /different payload/,
+  );
+});

@@ -28,6 +28,16 @@ export class Store {
       ),
     );
   }
+  async delivery(repositoryId: number, deliveryId: string) {
+    return (
+      (
+        await this.pool.query(
+          "SELECT payload_hash FROM deliveries WHERE repository_id=$1 AND delivery_id=$2",
+          [repositoryId, deliveryId],
+        )
+      ).rows[0] ?? null
+    );
+  }
   async acceptDelivery(
     d: {
       repository_id: number;
@@ -55,6 +65,15 @@ export class Store {
         ],
       );
       if (!ins.rowCount) {
+        const previous = await c.query(
+          "SELECT payload_hash FROM deliveries WHERE repository_id=$1 AND delivery_id=$2",
+          [d.repository_id, d.delivery_id],
+        );
+        if (previous.rows[0]?.payload_hash !== d.payload_hash)
+          throw Object.assign(
+            new Error("delivery ID reused with a different payload"),
+            { status: 409 },
+          );
         await c.query("COMMIT");
         return { duplicate: true };
       }

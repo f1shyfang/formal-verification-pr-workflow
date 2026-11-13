@@ -26,10 +26,10 @@ Each database test creates and removes its own random schema. Without that varia
 
 ## Local engine and live GitHub demonstration
 
-The user authorized `f1shyfang/formal-verification-pr-workflow` (repository ID `1456470319`) as the controlled repository and automatic advisory comments. `npm run local:demo` uses those defaults, the trusted `config/demo-contract.json`, the existing `gh` keychain authorization in memory, and a dedicated `formal_pr_demo` database. It migrates that database and starts the engine and authenticated dashboard on loopback ports 3000 and 4318.
+The user authorized `f1shyfang/formal-verification-pr-workflow` (repository ID `1456470319`) as the controlled repository and automatic advisory comments. `npm run local:demo` uses those defaults, the trusted `config/demo-contract.json`, the existing `gh` keychain authorization in memory, and a dedicated `formal_pr_demo` database. An existing `.env.local` can select a different database; the command below explicitly selects local PostgreSQL. It migrates that database and starts the engine and authenticated dashboard on loopback ports 3000 and 4318.
 
 ```sh
-npm run local:demo
+DATABASE_URL=postgresql://localhost/formal_pr_demo npm run local:demo
 ```
 
 Generated engine/webhook/dashboard credentials are stored only in ignored `.env.runtime` with mode 0600. Dashboard HTTP Basic username is `viewer`; password is `LOCAL_DASHBOARD_TOKEN` from that file. Set your own `LOCAL_DASHBOARD_TOKEN` environment variable before launching to use a chosen local password. No GitHub or model key is stored by this helper. Stop both services with Ctrl-C.

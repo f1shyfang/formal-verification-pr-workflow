@@ -60,6 +60,15 @@ export async function acceptPR(
   gh: GitHubClient,
   contractPath?: string,
 ) {
+  const previous = await store.delivery(repo, delivery);
+  if (previous) {
+    if (previous.payload_hash !== payloadHash)
+      throw Object.assign(
+        new Error("delivery ID reused with a different payload"),
+        { status: 409 },
+      );
+    return { duplicate: true };
+  }
   const snapshot = await fetchSnapshot(gh, repo, pr, repo, contractPath),
     id = hash({ identity: snapshot.identity, configurationHash });
   return store.acceptDelivery(

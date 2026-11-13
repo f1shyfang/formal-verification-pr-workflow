@@ -108,6 +108,12 @@ export function startServer(store: Store) {
       }
       return json(res, 404, { error: "not found" });
     } catch (e) {
+      if (e instanceof SyntaxError)
+        return json(res, 400, { error: "invalid JSON" });
+      if ((e as { status?: number })?.status === 409)
+        return json(res, 409, {
+          error: "revision or delivery changed; retry or reconcile",
+        });
       return json(res, 500, { error: "internal error" });
     }
   });

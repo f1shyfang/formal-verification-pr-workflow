@@ -447,3 +447,19 @@ test("differentially checks twelve accepted forms against concrete evaluation on
     if (!enumeratedHolds) assert.equal(got.replay.status, "confirmed", body);
   }
 });
+
+test("independent counterexample validation checks bounds as well as requires and ensures", async () => {
+  const { checkCounterexample } = await import("./index.js");
+  const c = contract({ op: "eq", args: [result, { op: "int", value: "0" }] });
+  assert.equal(checkCounterexample(c, { balance: 1n, amount: 1n }, 1n), true);
+  assert.equal(
+    checkCounterexample(c, { balance: -1n, amount: -1n }, 1n),
+    false,
+  );
+  assert.equal(
+    checkCounterexample(c, { balance: 1000001n, amount: 1n }, 1n),
+    false,
+  );
+  assert.equal(checkCounterexample(c, { balance: 1n, amount: 2n }, 1n), false);
+  assert.equal(checkCounterexample(c, { balance: 1n, amount: 1n }, 0n), false);
+});
